@@ -4,12 +4,18 @@ import { renderMarkdown } from '../core/markdown';
 import type { HeadingInfo, RenderResult } from '../core/markdown/types';
 import type { AppContext, SourceViewApi, ViewController } from '../lib/context';
 import { el } from '../lib/dom';
+import { hydrateIcons } from '../lib/icons';
+import { setupCode } from './code';
+import { setupLinks } from './links';
+import { setupMedia } from './media';
+import { mountProperties, updatePropertiesCollapse } from './properties';
+import { TaskCheckboxes } from './tasks';
 import { DocumentFolds, type MountedSection } from './folds';
 import { capturePosition, sectionAtLine, viewportTop, type ScrollPosition } from './position';
 
 const RENDER_SETTINGS: (keyof Settings)[] = [
   'strictLineBreaks', 'loadRemoteImages', 'allowIframes', 'readableLineLength', 'showInlineTitle',
-  'foldHeading', 'foldIndent', 'showIndentationGuides', 'propertiesInDocument', 'propertiesCollapsed',
+  'foldHeading', 'foldIndent', 'showIndentationGuides', 'propertiesInDocument',
   'allowTaskToggle', 'language',
 ];
 
@@ -18,6 +24,7 @@ type RenderReason = 'load' | 'change' | 'settings';
 
 export class ViewControllerImpl implements ViewController {
   private mode: ViewMode;
+  private tasks: TaskCheckboxes;
   private doc: DocumentPayload | null = null;
   private result: RenderResult | null = null;
   private readingView: HTMLElement;
@@ -36,6 +43,7 @@ export class ViewControllerImpl implements ViewController {
 
   constructor(private ctx: AppContext) {
     this.mode = ctx.settings.get().defaultView;
+    this.tasks = new TaskCheckboxes(ctx);
     this.readingView = el('div', { cls: 'markdown-reading-view', parent: ctx.layout.readingContainer });
     this.syncMode();
     ctx.layout.sourceContainer.addEventListener('scroll', this.onScroll, { capture: true, passive: true });
@@ -43,6 +51,9 @@ export class ViewControllerImpl implements ViewController {
     ctx.events.on('doc:changed', ({ doc }) => this.render(doc, 'change'));
     ctx.events.on('settings:changed', ({ settings, prev }) => {
       if (this.doc && RENDER_SETTINGS.some((key) => settings[key] !== prev[key])) this.render(this.doc, 'settings');
+      else if (this.previewView && settings.propertiesCollapsed !== prev.propertiesCollapsed) {
+        updatePropertiesCollapse(this.previewView, settings.propertiesCollapsed);
+      }
       if (prev.restoreViewState && !settings.restoreViewState) window.clearTimeout(this.saveTimer);
     });
     window.addEventListener('beforeunload', () => this.saveViewState());
@@ -84,6 +95,7 @@ export class ViewControllerImpl implements ViewController {
     if (settings.showInlineTitle) {
       el('div', { cls: 'inline-title', text: doc.name, attr: { dir: 'auto' }, parent: header });
     }
+    mountProperties(this.ctx, header, result.frontmatter);
     this.headings.clear();
     this.sectionIndex.clear();
     this.sections = result.sections.map((section, index) => {
@@ -108,6 +120,13 @@ export class ViewControllerImpl implements ViewController {
     this.folds = new DocumentFolds(this.sections, settings, savedFolds, () => {
       this.visibleSections = this.sections.filter(({ element }) => !element.classList.contains('fold-hidden'));
     });
+
+    this.folds.installControls(this.ctx);
+    this.tasks.mount(preview, doc);
+    setupLinks(this.ctx, preview);
+    setupMedia(this.ctx, preview, doc.path);
+    setupCode(this.ctx, preview);
+    hydrateIcons(preview);
 
     this.syncMode();
     if (updateSource) this.sourceView?.setContent(doc.content);

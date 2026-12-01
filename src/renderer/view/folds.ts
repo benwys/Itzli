@@ -1,5 +1,7 @@
 import type { Section } from '../core/markdown/types';
 import type { Settings } from '../../shared/settings';
+import type { AppContext } from '../lib/context';
+import { el } from '../lib/dom';
 
 export interface MountedSection {
   element: HTMLElement;
@@ -15,6 +17,7 @@ interface Fold {
   firstSection: number;
   endSection: number;
   children: HTMLElement[];
+  control?: HTMLElement;
   collapsed: boolean;
   initial: boolean;
 }
@@ -36,14 +39,21 @@ export class DocumentFolds {
       if (section.level) {
         while (openHeadings.length) {
           const last = openHeadings[openHeadings.length - 1];
-          if (sections[last.firstSection].section.level! < section.level) break;
+          if ((sections[last.firstSection].section.level ?? 0) < section.level) break;
           last.endSection = index;
           openHeadings.pop();
         }
         if (settings.foldHeading) {
           const heading = element.querySelector<HTMLElement>('h1,h2,h3,h4,h5,h6');
           if (heading) {
-            const fold = this.add('heading', element, index, 0, [], heading.dataset['heading'] ?? heading.textContent ?? '');
+            const fold = this.add(
+              'heading',
+              element,
+              index,
+              0,
+              [],
+              heading.dataset['heading'] ?? heading.textContent ?? '',
+            );
             this.headings.set(index, fold);
             openHeadings.push(fold);
           }
@@ -57,23 +67,75 @@ export class DocumentFolds {
       }
       element.querySelectorAll<HTMLElement>('.callout.is-collapsible').forEach((callout, ordinal) => {
         const content = callout.querySelector<HTMLElement>(':scope > .callout-content');
-        if (content) this.add('callout', callout, index, ordinal, [content]);
+        this.add('callout', callout, index, ordinal, content ? [content] : []);
       });
     }
     this.restore(saved);
   }
 
   private add(
-    kind: Fold['kind'], element: HTMLElement, firstSection: number, ordinal: number,
-    children: HTMLElement[], name = '',
+    kind: Fold['kind'],
+    element: HTMLElement,
+    firstSection: number,
+    ordinal: number,
+    children: HTMLElement[],
+    name = '',
   ): Fold {
     const initial = kind === 'callout' && element.classList.contains('is-collapsed');
     const fold: Fold = {
-      kind, element, line: Number(element.dataset['line'] ?? this.sections[firstSection].section.lineStart),
-      name, ordinal, firstSection, endSection: this.sections.length, children, collapsed: initial, initial,
+      kind,
+      element,
+      line: Number(element.dataset['line'] ?? this.sections[firstSection].section.lineStart),
+      name,
+      ordinal,
+      firstSection,
+      endSection: this.sections.length,
+      children,
+      collapsed: initial,
+      initial,
     };
     this.folds.push(fold);
     return fold;
+  }
+
+  installControls(ctx: AppContext): void {
+    for (const fold of this.folds) {
+      const control = this.makeControl(fold);
+      if (!control) continue;
+      fold.control = control;
+      control.setAttribute('role', 'button');
+      control.tabIndex = 0;
+      if (fold.kind !== 'callout') control.setAttribute('aria-label', ctx.i18n.t(`view.fold.${fold.kind}`));
+      control.setAttribute('aria-expanded', String(!fold.collapsed));
+      const toggle = (): void => {
+        fold.collapsed = !fold.collapsed;
+        this.apply();
+      };
+      control.addEventListener('click', (event) => {
+        const interactive = event.target instanceof Element && event.target.closest('a, button, input, summary');
+        if (interactive && control.contains(interactive)) return;
+        event.stopPropagation();
+        toggle();
+      });
+      control.addEventListener('keydown', (event) => {
+        if (event.target !== control || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        toggle();
+      });
+    }
+  }
+
+  private makeControl(fold: Fold): HTMLElement | null {
+    if (fold.kind === 'callout') return fold.element.querySelector(':scope > .callout-title');
+    const parent = fold.kind === 'heading' ? fold.element.firstElementChild : fold.element;
+    if (!parent) return null;
+    return el('div', {
+      cls: [`${fold.kind}-collapse-indicator`, 'collapse-indicator', 'collapse-icon'],
+      attr: { 'data-icon': 'chevron-down' },
+      parent,
+      prepend: true,
+    });
   }
 
   snapshot(overridesOnly = true): FoldState {
@@ -135,9 +197,10 @@ export class DocumentFolds {
     let changed = false;
     for (const fold of this.folds) {
       if (!fold.collapsed) continue;
-      const hidesTarget = fold.kind === 'heading'
-        ? fold.firstSection < sectionIndex && sectionIndex < fold.endSection
-        : fold.children.some((child) => child.contains(target));
+      const hidesTarget =
+        fold.kind === 'heading'
+          ? fold.firstSection < sectionIndex && sectionIndex < fold.endSection
+          : fold.children.some((child) => child.contains(target));
       if (hidesTarget) {
         fold.collapsed = false;
         changed = true;
@@ -149,6 +212,7 @@ export class DocumentFolds {
   private apply(): void {
     for (const fold of this.folds) {
       fold.element.classList.toggle('is-collapsed', fold.collapsed);
+      fold.control?.setAttribute('aria-expanded', String(!fold.collapsed));
       for (const child of fold.children) child.hidden = fold.collapsed;
     }
 
