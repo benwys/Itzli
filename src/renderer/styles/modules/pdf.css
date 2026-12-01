@@ -1,1 +1,20 @@
-/* Module layout (owner: module owner, see PLAN.md). Use only W4 tokens (var(--…)); no hard-coded colors. */
+/* Export to PDF modal layout (SPEC §5.12, §7.3.3). Owner: W6 / agy-c. Use only W4 tokens. */
+
+.modal.mod-pdf-export {
+  width: min(520px, var(--modal-width));
+}
+
+.pdf-export-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-export-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-5);
+  padding-top: var(--size-4-3);
+  border-top: var(--border-width) solid var(--background-modifier-border);
+}
