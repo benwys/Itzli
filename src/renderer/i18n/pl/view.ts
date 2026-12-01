@@ -1,4 +1,6 @@
 const messages: Record<string, string> = {
+  'view.diagram.error': 'Nie udało się wyrenderować diagramu. {message}',
+  'view.math.error': 'Niepoprawny TeX. {message}',
   'view.fold.heading': 'Zwiń lub rozwiń nagłówek',
   'view.fold.list': 'Zwiń lub rozwiń podlistę',
   'view.task.toggle': 'Przełącz stan zadania',

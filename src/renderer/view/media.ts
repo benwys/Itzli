@@ -1,15 +1,20 @@
-import { assetPathFromUrl, assetUrl, mediaKind } from '../../shared/paths';
+import { assetPathFromUrl, assetUrl, basename, mediaKind } from '../../shared/paths';
 import type { AppContext } from '../lib/context';
 import { el } from '../lib/dom';
 
 const REMOTE = /^(?:https?:)?\/\//i;
 
 export function setupMedia(ctx: AppContext, root: HTMLElement, docPath: string): void {
+  for (const blocked of root.querySelectorAll<HTMLElement>('.image-embed.is-remote-blocked:not(img)')) {
+    const target = blocked.dataset['src'] ?? blocked.textContent ?? '';
+    blocked.classList.add('mod-empty');
+    blocked.textContent = ctx.i18n.t('view.media.remote', { target });
+  }
   for (const embed of root.querySelectorAll<HTMLElement>('.internal-embed.mod-unsupported[data-embed-src]')) {
     embed.textContent = ctx.i18n.t('view.media.unsupported', { target: embed.dataset['embedSrc'] ?? '' });
   }
   for (const media of root.querySelectorAll<HTMLImageElement | HTMLMediaElement>(
-    'img, .media-embed audio, .media-embed video',
+    'img, audio[data-src], video[data-src], .media-embed audio, .media-embed video',
   )) {
     const embed = media.closest<HTMLElement>('.media-embed[data-embed-src]');
     const src = media.getAttribute('src') ?? '';
@@ -19,8 +24,10 @@ export function setupMedia(ctx: AppContext, root: HTMLElement, docPath: string):
 
     const placeholder = (key: 'missing' | 'remote'): void => {
       const message = ctx.i18n.t(`view.media.${key}`, { target: original });
-      const slot = embed ?? el('span', { cls: ['internal-embed', 'media-embed', 'image-embed'] });
+      const kind = media instanceof HTMLImageElement ? 'image' : media.tagName.toLowerCase();
+      const slot = embed ?? el('span', { cls: ['internal-embed', 'media-embed', `${kind}-embed`] });
       slot.classList.add('mod-empty');
+      slot.classList.toggle('is-remote-blocked', key === 'remote');
       if (!embed) media.replaceWith(slot);
       slot.textContent = message;
       slot.title = original;
@@ -35,13 +42,14 @@ export function setupMedia(ctx: AppContext, root: HTMLElement, docPath: string):
       continue;
     }
 
-    let attemptedLookup = false;
+    let lookup = 'available';
+    const localPath = assetPathFromUrl(src);
     const onError = async (): Promise<void> => {
-      if (!root.contains(media)) return;
-      if (!attemptedLookup && embed && !original.includes('/') && assetPathFromUrl(src) && mediaKind(original)) {
-        attemptedLookup = true;
+      if (!root.contains(media) || lookup === 'pending') return;
+      if (lookup === 'available' && embed && !/\/|%2f/i.test(original) && localPath && mediaKind(localPath)) {
+        lookup = 'pending';
         try {
-          const path = await ctx.api.findAsset(docPath, original);
+          const path = await ctx.api.findAsset(docPath, basename(localPath));
           if (!root.isConnected || !root.contains(media)) return;
           if (path && assetUrl(path) !== src) {
             media.src = assetUrl(path);
@@ -49,6 +57,8 @@ export function setupMedia(ctx: AppContext, root: HTMLElement, docPath: string):
           }
         } catch (error) {
           console.error('[itzli] asset lookup failed', error);
+        } finally {
+          lookup = 'used';
         }
       }
       if (root.contains(media)) placeholder('missing');

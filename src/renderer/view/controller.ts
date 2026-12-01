@@ -6,21 +6,42 @@ import type { AppContext, SourceViewApi, ViewController } from '../lib/context';
 import { el } from '../lib/dom';
 import { hydrateIcons } from '../lib/icons';
 import { setupCode } from './code';
+import { MermaidDiagrams } from './diagrams';
+import { DocumentFolds, type FoldState, type MountedSection } from './folds';
+import { setupFootnotes } from './footnotes';
+import { flashTarget, setupReadingKeys, setupViewInput } from './input';
 import { setupLinks } from './links';
+import { MathFormulas } from './math';
 import { setupMedia } from './media';
+import { capturePosition, sectionAtLine, viewportTop, type ScrollPosition } from './position';
+import { enterPrintLayout } from './print';
 import { mountProperties, updatePropertiesCollapse } from './properties';
 import { TaskCheckboxes } from './tasks';
-import { DocumentFolds, type MountedSection } from './folds';
-import { capturePosition, sectionAtLine, viewportTop, type ScrollPosition } from './position';
 
 const RENDER_SETTINGS: (keyof Settings)[] = [
-  'strictLineBreaks', 'loadRemoteImages', 'allowIframes', 'readableLineLength', 'showInlineTitle',
-  'foldHeading', 'foldIndent', 'showIndentationGuides', 'propertiesInDocument',
-  'allowTaskToggle', 'language',
+  'strictLineBreaks',
+  'loadRemoteImages',
+  'allowIframes',
+  'readableLineLength',
+  'showInlineTitle',
+  'foldHeading',
+  'foldIndent',
+  'showIndentationGuides',
+  'propertiesInDocument',
+  'allowTaskToggle',
+  'language',
 ];
 
 type JumpOptions = { flash?: boolean };
 type RenderReason = 'load' | 'change' | 'settings';
+
+interface PrintState {
+  position: ScrollPosition;
+  folds: FoldState;
+  restoreLayout(): void;
+  focus: HTMLElement | null;
+  ready: Promise<void>;
+}
 
 export class ViewControllerImpl implements ViewController {
   private mode: ViewMode;
@@ -40,6 +61,11 @@ export class ViewControllerImpl implements ViewController {
   private pendingSourceLine = 0;
   private scrollFrame = 0;
   private saveTimer = 0;
+  private formulas: MathFormulas | null = null;
+  private diagrams: MermaidDiagrams | null = null;
+  private hideFootnote: (() => void) | null = null;
+  private printState: PrintState | null = null;
+  private deferredRender: { doc: DocumentPayload; reason: RenderReason; viewState: ViewState | null } | null = null;
 
   constructor(private ctx: AppContext) {
     this.mode = ctx.settings.get().defaultView;
@@ -51,23 +77,37 @@ export class ViewControllerImpl implements ViewController {
     ctx.events.on('doc:changed', ({ doc }) => this.render(doc, 'change'));
     ctx.events.on('settings:changed', ({ settings, prev }) => {
       if (this.doc && RENDER_SETTINGS.some((key) => settings[key] !== prev[key])) this.render(this.doc, 'settings');
-      else if (this.previewView && settings.propertiesCollapsed !== prev.propertiesCollapsed) {
+      else if (!this.printState && this.previewView && settings.propertiesCollapsed !== prev.propertiesCollapsed) {
         updatePropertiesCollapse(this.previewView, settings.propertiesCollapsed);
       }
       if (prev.restoreViewState && !settings.restoreViewState) window.clearTimeout(this.saveTimer);
     });
     window.addEventListener('beforeunload', () => this.saveViewState());
+    setupViewInput(ctx);
   }
 
   private render(doc: DocumentPayload, reason: RenderReason, viewState: ViewState | null = null): void {
+    if (this.printState) {
+      // Keep the printable document stable. The latest settings apply to the queued render.
+      const queued = this.deferredRender;
+      if (queued && reason === 'settings') return;
+      this.deferredRender =
+        queued?.reason === 'load' && queued.doc.path === doc.path && reason === 'change'
+          ? { ...queued, doc }
+          : { doc, reason, viewState };
+      return;
+    }
     const settings = this.ctx.settings.get();
     const sameDocument = this.doc?.path === doc.path;
     const prevMode = this.mode;
     const saved = settings.restoreViewState ? viewState : null;
-    const position = sameDocument ? this.getPosition() : {
-      line: saved?.scrollLine ?? 0, offset: saved?.scrollOffset ?? 0,
-    };
-    const savedFolds = sameDocument ? this.folds?.snapshot() ?? [] : [];
+    const position = sameDocument
+      ? this.getPosition()
+      : {
+          line: saved?.scrollLine ?? 0,
+          offset: saved?.scrollOffset ?? 0,
+        };
+    const savedFolds = sameDocument ? (this.folds?.snapshot() ?? []) : [];
     const updateSource = !sameDocument || this.doc?.content !== doc.content;
     window.clearTimeout(this.saveTimer);
     this.doc = doc;
@@ -114,6 +154,9 @@ export class ViewControllerImpl implements ViewController {
     if (result.footnotesHtml) footer.innerHTML = result.footnotesHtml;
 
     const hadFocus = this.previewView?.contains(document.activeElement);
+    this.formulas?.dispose();
+    this.diagrams?.dispose();
+    this.hideFootnote?.();
     this.readingView.replaceChildren(preview);
     this.previewView = preview;
     preview.addEventListener('scroll', this.onScroll, { passive: true });
@@ -127,12 +170,16 @@ export class ViewControllerImpl implements ViewController {
     setupMedia(this.ctx, preview, doc.path);
     setupCode(this.ctx, preview);
     hydrateIcons(preview);
+    setupReadingKeys(preview);
+    this.hideFootnote = setupFootnotes(this.ctx, preview, result.footnotes);
+    this.formulas = result.features.math ? new MathFormulas(this.ctx, preview) : null;
+    this.diagrams = result.features.mermaid ? new MermaidDiagrams(this.ctx, preview) : null;
 
     this.syncMode();
     if (updateSource) this.sourceView?.setContent(doc.content);
     this.syncSourceClasses();
     this.restorePosition(position);
-    if (hadFocus && this.mode === 'reading') preview.focus({ preventScroll: true });
+    if (!sameDocument || hadFocus) this.focusView();
     if (this.mode !== prevMode) this.ctx.events.emit('view:modeChanged', { mode: this.mode });
     this.ctx.events.emit('view:rendered', { result, reason });
     this.reportScroll();
@@ -156,21 +203,35 @@ export class ViewControllerImpl implements ViewController {
 
   private syncMode(): void {
     const { leafContent, readingContainer, sourceContainer } = this.ctx.layout;
-    const reading = this.mode === 'reading';
+    const reading = this.mode === 'reading' || Boolean(this.printState);
     leafContent.dataset['mode'] = reading ? 'preview' : 'source';
     readingContainer.hidden = !reading;
     sourceContainer.hidden = reading;
   }
 
   setMode(mode: ViewMode): void {
-    if (mode === this.mode) return;
+    if (mode === this.mode || this.printState) return;
     const line = this.getTopLine();
     this.mode = mode;
+    this.hideFootnote?.();
     this.syncMode();
+    if (mode === 'reading') {
+      const target = sectionAtLine(this.sections, line);
+      if (target) this.folds?.reveal(target.element, this.sectionIndex.get(target.element) ?? -1);
+    }
     this.restorePosition({ line, offset: 0 });
+    if (this.doc) this.focusView();
     this.ctx.events.emit('view:modeChanged', { mode });
     this.reportScroll();
     this.saveViewState();
+  }
+
+  private focusView(): void {
+    const target =
+      this.mode === 'reading'
+        ? this.previewView
+        : this.ctx.layout.sourceContainer.querySelector<HTMLElement>('.cm-content');
+    target?.focus({ preventScroll: true });
   }
 
   toggleMode(): void {
@@ -244,15 +305,20 @@ export class ViewControllerImpl implements ViewController {
     }
     if (!fragment) return false;
     if (fragment.startsWith('^')) {
-      const target = Array.from(this.previewView.querySelectorAll<HTMLElement>('[data-block-id]'))
-        .find((element) => element.dataset['blockId'] === fragment.slice(1));
+      const target = Array.from(this.previewView.querySelectorAll<HTMLElement>('[data-block-id]')).find(
+        (element) => element.dataset['blockId'] === fragment.slice(1),
+      );
       return target ? this.jumpToElement(target, opts) : false;
     }
     if (this.scrollToHeading(fragment, opts)) return true;
     const heading = this.headingByText(fragment);
     if (heading && this.scrollToHeading(heading.id, opts)) return true;
-    const target = document.getElementById(fragment);
-    return target && this.previewView.contains(target) ? this.jumpToElement(target, opts) : false;
+    const match = document.getElementById(fragment);
+    const target =
+      match && this.previewView.contains(match)
+        ? match
+        : [...this.previewView.querySelectorAll<HTMLElement>('[id]')].find((element) => element.id === fragment);
+    return target ? this.jumpToElement(target, opts) : false;
   }
 
   private headingByText(fragment: string): HeadingInfo | undefined {
@@ -265,9 +331,11 @@ export class ViewControllerImpl implements ViewController {
     for (const heading of headings) {
       while (parents.length && parents[parents.length - 1].level >= heading.level) parents.pop();
       parents.push(heading);
-      if (parents.length >= path.length && parents.slice(-path.length).every(
-        (part, index) => part.text.toLowerCase() === path[index],
-      )) return heading;
+      if (
+        parents.length >= path.length &&
+        parents.slice(-path.length).every((part, index) => part.text.toLowerCase() === path[index])
+      )
+        return heading;
     }
   }
 
@@ -286,9 +354,13 @@ export class ViewControllerImpl implements ViewController {
     const target = node instanceof Element ? node : node.parentElement;
     if (!target || !this.previewView?.contains(target)) return;
     let section: Element | null = target;
-    while (section && !this.sectionIndex.has(section)) section = section.parentElement;
-    this.folds?.reveal(target, section ? this.sectionIndex.get(section) ?? -1 : -1);
+    while (section && !this.sectionIndex.has(section)) {
+      if (section instanceof HTMLDetailsElement) section.open = true;
+      section = section.parentElement;
+    }
+    this.folds?.reveal(target, section ? (this.sectionIndex.get(section) ?? -1) : -1);
     target.scrollIntoView({ block: opts?.center === false ? 'start' : 'center', inline: 'nearest' });
+    if (opts?.flash !== false) flashTarget(target);
     this.onScroll();
   }
 
@@ -311,7 +383,7 @@ export class ViewControllerImpl implements ViewController {
   };
 
   private reportScroll(): void {
-    if (!this.doc) return;
+    if (!this.doc || this.printState) return;
     const topLine = this.getTopLine();
     this.ctx.events.emit('view:scroll', { topLine });
     const headings = this.result?.headings ?? [];
@@ -336,14 +408,61 @@ export class ViewControllerImpl implements ViewController {
   private saveViewState(): void {
     window.clearTimeout(this.saveTimer);
     if (!this.doc || !this.ctx.settings.get().restoreViewState) return;
-    const { line, offset } = this.getPosition();
+    const { line, offset } = this.printState?.position ?? this.getPosition();
     this.ctx.api.saveViewState(this.doc.path, {
-      mode: this.mode, scrollLine: line, scrollOffset: offset, updatedAt: Date.now(),
+      mode: this.mode,
+      scrollLine: line,
+      scrollOffset: offset,
+      updatedAt: Date.now(),
     });
   }
 
-  async prepareForPrint(_opts: PdfExportOptions): Promise<void> {}
-  restoreAfterPrint(): void {}
+  async prepareForPrint(opts: PdfExportOptions): Promise<void> {
+    if (this.printState) return this.printState.ready;
+    const preview = this.previewView;
+    if (!preview || !this.doc) return;
+    const position = this.getPosition();
+    const focus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this.printState = {
+      position,
+      focus,
+      folds: this.folds?.snapshot(false) ?? [],
+      restoreLayout: enterPrintLayout(preview, this.doc.name, opts.includeFileName),
+      ready: Promise.resolve(),
+    };
+
+    this.hideFootnote?.();
+    this.syncMode();
+    this.folds?.setAll(false, true);
+    updatePropertiesCollapse(preview, false);
+    this.printState.ready = Promise.all([
+      this.formulas?.typesetAll(),
+      this.diagrams?.setPrintMode(true),
+      document.fonts?.ready,
+    ]).then(() => undefined);
+    await this.printState.ready;
+  }
+
+  restoreAfterPrint(): void {
+    const state = this.printState;
+    if (!state) return;
+    this.printState = null;
+    state.restoreLayout();
+    this.folds?.restore(state.folds);
+    if (this.previewView) updatePropertiesCollapse(this.previewView, this.ctx.settings.get().propertiesCollapsed);
+    this.syncMode();
+    this.restorePosition(state.position);
+    state.focus?.focus({ preventScroll: true });
+
+    const deferred = this.deferredRender;
+    this.deferredRender = null;
+    if (deferred) {
+      this.render(deferred.doc, deferred.reason, deferred.viewState);
+    } else {
+      void this.diagrams?.setPrintMode(false);
+      this.reportScroll();
+    }
+  }
 
   registerSourceView(view: SourceViewApi): void {
     if (view === this.sourceView) return;

@@ -1,4 +1,6 @@
 const messages: Record<string, string> = {
+  'view.diagram.error': 'Could not render diagram. {message}',
+  'view.math.error': 'Invalid TeX. {message}',
   'view.fold.heading': 'Toggle heading fold',
   'view.fold.list': 'Toggle nested list',
   'view.task.toggle': 'Toggle task',

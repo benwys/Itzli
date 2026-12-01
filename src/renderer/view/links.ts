@@ -37,7 +37,7 @@ export function setupLinks(ctx: AppContext, root: HTMLElement): void {
     }
     const href = link.getAttribute('href')?.trim() ?? '';
     if (href.startsWith('#')) {
-      const found = ctx.view.scrollToAnchor(link.dataset['href'] ?? href, { flash: true });
+      const found = ctx.view.scrollToAnchor(href, { flash: true });
       if (!found) ctx.events.emit('notice', { kind: 'warning', message: ctx.i18n.t('view.link.missingAnchor') });
     } else if (EXTERNAL.test(href)) {
       void ctx.api.openExternal(href).catch((error: unknown) => {
