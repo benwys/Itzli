@@ -103,6 +103,11 @@ export class ReaderWindows {
     if (target) await this.refresh(reader, target, 'reload');
   }
 
+  async refreshAfterWrite(reader: ReaderWindow, path: string): Promise<void> {
+    const target = reader.target;
+    if (target?.path === path) await this.refresh(reader, target, 'watch');
+  }
+
   private focus({ window }: ReaderWindow): void {
     if (window.isMinimized()) window.restore();
     window.focus();
