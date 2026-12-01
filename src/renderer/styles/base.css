@@ -1,61 +1,240 @@
-/* Owner: W4 / agy-a. SPEC §5.11, §7.5. PHASE-0 minimal base so the scaffold is usable. */
+/* Owner: W4 / agy-a. SPEC §5.11, §5.13, §7.3.3, §7.5.
+ * Application chrome reset, workspace layout skeleton, scrollbars, selection, focus rings, icons, motion.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body {
   margin: 0;
+  padding: 0;
+  width: 100%;
   height: 100%;
   overflow: hidden;
 }
+
 body {
-  font-family: var(--font-interface, system-ui, sans-serif);
-  background: var(--background-primary, #fff);
-  color: var(--text-normal, #222);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-medium);
+  line-height: var(--line-height-normal);
+  color: var(--text-normal);
+  background-color: var(--background-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  -webkit-user-select: none;
 }
-body.theme-dark {
-  --background-primary: #1c1c1c;
-  --text-normal: #dadada;
+
+body:not(.is-focused) .view-header-title-container {
+  opacity: 0.72;
 }
+
+/* Text selection & CSS Custom Highlight API for in-document search (SPEC §5.7, §7.5) */
+::selection {
+  background-color: var(--text-selection);
+}
+
+::highlight(search-match) {
+  background-color: var(--search-match-bg);
+}
+
+::highlight(search-match-current) {
+  background-color: var(--search-match-current-bg);
+}
+
+/* Accessible keyboard focus indicators (SPEC §6) */
+:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Thin Obsidian-style scrollbars (SPEC §5.11) */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: var(--radius-l);
+  min-height: 45px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-active-thumb-bg);
+}
+
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+/* Workspace layout skeleton (SPEC §5.13, §7.3.3) */
 .app-container {
   display: flex;
   flex-direction: column;
+  width: 100%;
   height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--background-primary);
 }
+
 .workspace {
   display: flex;
-  flex: 1;
+  flex-direction: row;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
+  position: relative;
+  overflow: hidden;
 }
+
 .workspace-split.mod-root {
-  flex: 1;
   display: flex;
   flex-direction: column;
+  flex: 1 1 0;
   min-width: 0;
+  min-height: 0;
+  position: relative;
+  background-color: var(--background-primary);
 }
+
+.workspace-split.mod-right-split {
+  display: flex;
+  flex-direction: row;
+  flex: 0 0 auto;
+  min-height: 0;
+  position: relative;
+  z-index: var(--layer-sidedock);
+  background-color: var(--background-secondary);
+  border-left: var(--divider-width) solid var(--divider-color);
+}
+
+.workspace-sidedock-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .workspace-leaf,
 .workspace-leaf-content,
 .view-content {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
+  position: relative;
 }
+
+.view-banner-slot:empty,
+.view-search-slot:empty {
+  display: none;
+}
+
 .view-reading-slot,
-.markdown-reading-view {
-  flex: 1;
-  min-height: 0;
+.view-source-slot,
+.markdown-reading-view,
+.markdown-source-view,
+.welcome-slot {
   display: flex;
   flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
 }
-.markdown-preview-view {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 32px;
-  font-size: var(--font-text-size, 16px);
-  line-height: 1.5;
+
+/* Lucide SVG icon sizing (SPEC §7.3.1, §7.5) */
+svg.svg-icon {
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  stroke-width: var(--icon-stroke);
+  flex-shrink: 0;
 }
-.markdown-preview-view.is-readable-line-width .markdown-preview-sizer {
-  max-width: 700px;
-  margin: 0 auto;
+
+.icon-xs svg.svg-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  stroke-width: var(--icon-xs-stroke-width);
 }
+
+.icon-s svg.svg-icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+  stroke-width: var(--icon-s-stroke-width);
+}
+
+.icon-l svg.svg-icon {
+  width: var(--icon-l);
+  height: var(--icon-l);
+  stroke-width: var(--icon-l-stroke-width);
+}
+
+.icon-xl svg.svg-icon {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+  stroke-width: var(--icon-xl-stroke-width);
+}
+
+/* Target highlight flash on navigation jumps (SPEC §5.3 I-11) */
+@keyframes itzli-target-flash {
+  0% {
+    background-color: var(--flashing-background);
+  }
+  70% {
+    background-color: var(--flashing-background);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.is-flashing {
+  border-radius: var(--radius-s);
+  animation: itzli-target-flash 1s var(--anim-motion-smooth);
+}
+
 [hidden] {
   display: none !important;
+}
+
+/* Respect user reduced-motion preference (SPEC §5.11) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --anim-duration-superfast: 0ms;
+    --anim-duration-fast: 0ms;
+    --anim-duration-moderate: 0ms;
+    --anim-duration-slow: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .is-flashing {
+    animation: none;
+    background-color: var(--flashing-background);
+  }
 }

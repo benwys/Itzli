@@ -1,1 +1,70 @@
-/* Owner: W4 / agy-a. SPEC §5.11, §7.5. */
+/* Owner: W4 / agy-a. SPEC §5.11, §7.5. Light theme palette and light-calibrated semantics. */
+
+:root,
+.theme-light {
+  color-scheme: light;
+
+  /* Base monochrome scale (SPEC §7.5 exact values) */
+  --color-base-00: #ffffff;
+  --color-base-05: #fcfcfc;
+  --color-base-10: #fafafa;
+  --color-base-20: #f6f6f6;
+  --color-base-25: #efefef;
+  --color-base-30: #e4e4e4;
+  --color-base-35: #dadada;
+  --color-base-40: #bdbdbd;
+  --color-base-50: #ababab;
+  --color-base-60: #707070;
+  --color-base-70: #5c5c5c;
+  --color-base-100: #222222;
+
+  --mono-0: #ffffff;
+  --mono-100: #000000;
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  /* Extended palette (SPEC §7.5 exact values + -rgb compatibility channels) */
+  --color-red-rgb: 233, 49, 71;
+  --color-red: #e93147;
+  --color-orange-rgb: 236, 117, 0;
+  --color-orange: #ec7500;
+  --color-yellow-rgb: 224, 172, 0;
+  --color-yellow: #e0ac00;
+  --color-green-rgb: 8, 185, 78;
+  --color-green: #08b94e;
+  --color-cyan-rgb: 0, 191, 188;
+  --color-cyan: #00bfbc;
+  --color-blue-rgb: 8, 109, 221;
+  --color-blue: #086ddd;
+  --color-purple-rgb: 120, 82, 238;
+  --color-purple: #7852ee;
+  --color-pink-rgb: 213, 57, 132;
+  --color-pink: #d53984;
+
+  /* Accent derivatives calibrated for WCAG AA contrast on light surfaces and white-on-accent buttons */
+  --color-accent-1: hsl(calc(var(--accent-h) - 1), calc(var(--accent-s) * 1.01), calc(var(--accent-l) * 0.85));
+  --color-accent-2: hsl(calc(var(--accent-h) - 3), calc(var(--accent-s) * 1.02), calc(var(--accent-l) * 0.94));
+
+  /* Light interactive surfaces & modifiers (SPEC §7.5) */
+  --interactive-normal: var(--color-base-00);
+  --interactive-hover: var(--color-base-10);
+  --interactive-accent: var(--color-accent-1);
+  --interactive-accent-hover: var(--color-accent-2);
+  --text-error: #d4263b;
+
+  --background-modifier-form-field: var(--color-base-00);
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.1);
+  --background-modifier-cover: rgba(0, 0, 0, 0.35);
+  --background-modifier-message: rgba(34, 34, 34, 0.92);
+
+  --callout-blend-mode: darken;
+
+  /* Elevation shadows */
+  --shadow-s: 0px 1px 2px rgba(0, 0, 0, 0.04), 0px 3.4px 6.7px rgba(0, 0, 0, 0.06), 0px 15px 30px rgba(0, 0, 0, 0.08);
+  --shadow-l:
+    0px 1.8px 7.3px rgba(0, 0, 0, 0.07), 0px 6.3px 24.7px rgba(0, 0, 0, 0.11), 0px 24px 72px rgba(0, 0, 0, 0.18);
+  --input-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 1.5px 0 rgba(0, 0, 0, 0.03);
+  --input-shadow-hover:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 2px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 1.5px 0 rgba(0, 0, 0, 0.06);
+}

@@ -1,1 +1,937 @@
-/* Owner: W4 / agy-a. SPEC §5.11, §7.5. */
+/* Owner: W4 / agy-a. SPEC §5.2, §5.3, §7.3, §7.3.1, §7.5.
+ * Reading view typography and full DOM element styling matching Obsidian's Reading view.
+ */
+
+/* Reading container & readable line length */
+.markdown-preview-view {
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--file-margins);
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+  color: var(--text-normal);
+  user-select: text;
+  -webkit-user-select: text;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.markdown-preview-view:focus {
+  outline: none;
+}
+
+.markdown-preview-sizer {
+  width: 100%;
+  position: relative;
+  padding-bottom: 120px;
+}
+
+.markdown-preview-view.is-readable-line-width .markdown-preview-sizer {
+  max-width: var(--file-line-width);
+  margin-inline: auto;
+}
+
+.markdown-rendered .mod-header {
+  margin-bottom: var(--size-4-2);
+}
+
+.markdown-rendered .mod-footer {
+  margin-top: var(--size-4-8);
+}
+
+/* Folded section visibility (SPEC §5.3 I-01, §7.3.1) */
+.markdown-rendered .fold-hidden {
+  display: none !important;
+}
+
+/* Inline title (SPEC §5.2.20, §7.3, §7.5) */
+.markdown-rendered .inline-title {
+  font-family: var(--inline-title-font);
+  font-size: var(--inline-title-size);
+  font-weight: var(--inline-title-weight);
+  line-height: var(--inline-title-line-height);
+  font-style: var(--inline-title-style);
+  font-variant: var(--inline-title-variant);
+  color: var(--inline-title-color);
+  letter-spacing: -0.015em;
+  margin-bottom: var(--inline-title-margin-bottom);
+  word-break: break-word;
+}
+
+/* Paragraphs (SPEC §5.2.1, §7.5) */
+.markdown-rendered p {
+  margin-block: var(--p-spacing);
+}
+
+.markdown-rendered .mod-header + .el-p > p {
+  margin-top: var(--size-4-2);
+}
+
+/* Headings h1-h6 (SPEC §5.2.2, §7.3.1, §7.5) */
+.markdown-rendered :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+  margin-block-start: var(--heading-spacing);
+  margin-block-end: 0.5rem;
+  word-break: break-word;
+}
+
+.markdown-rendered .mod-header + :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6) > :is(h1, h2, h3, h4, h5, h6),
+.markdown-rendered :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6):first-child > :is(h1, h2, h3, h4, h5, h6) {
+  margin-block-start: var(--p-spacing);
+}
+
+.markdown-rendered
+  :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6)
+  + :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6)
+  > :is(h1, h2, h3, h4, h5, h6) {
+  margin-block-start: 1.25rem;
+}
+
+.markdown-rendered h1 {
+  font-family: var(--h1-font);
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  line-height: var(--h1-line-height);
+  font-style: var(--h1-style);
+  font-variant: var(--h1-variant);
+  color: var(--h1-color);
+  letter-spacing: -0.015em;
+}
+
+.markdown-rendered h2 {
+  font-family: var(--h2-font);
+  font-size: var(--h2-size);
+  font-weight: var(--h2-weight);
+  line-height: var(--h2-line-height);
+  font-style: var(--h2-style);
+  font-variant: var(--h2-variant);
+  color: var(--h2-color);
+  letter-spacing: -0.01em;
+}
+
+.markdown-rendered h3 {
+  font-family: var(--h3-font);
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
+  line-height: var(--h3-line-height);
+  font-style: var(--h3-style);
+  font-variant: var(--h3-variant);
+  color: var(--h3-color);
+}
+
+.markdown-rendered h4 {
+  font-family: var(--h4-font);
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+  line-height: var(--h4-line-height);
+  font-style: var(--h4-style);
+  font-variant: var(--h4-variant);
+  color: var(--h4-color);
+}
+
+.markdown-rendered h5 {
+  font-family: var(--h5-font);
+  font-size: var(--h5-size);
+  font-weight: var(--h5-weight);
+  line-height: var(--h5-line-height);
+  font-style: var(--h5-style);
+  font-variant: var(--h5-variant);
+  color: var(--h5-color);
+}
+
+.markdown-rendered h6 {
+  font-family: var(--h6-font);
+  font-size: var(--h6-size);
+  font-weight: var(--h6-weight);
+  line-height: var(--h6-line-height);
+  font-style: var(--h6-style);
+  font-variant: var(--h6-variant);
+  color: var(--h6-color);
+}
+
+/* Heading & list collapse indicators (SPEC §5.3 I-01, I-02, §7.3.1) */
+.markdown-rendered .collapse-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--collapse-icon-color);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: var(--radius-s);
+  transition:
+    opacity var(--anim-duration-fast) ease,
+    color var(--anim-duration-fast) ease;
+}
+
+.markdown-rendered .collapse-indicator svg.svg-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  stroke-width: 2.25px;
+  transition: transform var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.markdown-rendered .collapse-indicator:hover {
+  color: var(--text-normal);
+}
+
+.markdown-rendered .heading-collapse-indicator {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--file-folding-offset));
+  top: 0;
+  height: 1.2em;
+  width: 20px;
+  opacity: 0;
+}
+
+.markdown-rendered :is(h1, h2, h3, h4, h5, h6):hover > .heading-collapse-indicator,
+.markdown-rendered .heading-collapse-indicator:focus-visible,
+.markdown-rendered .is-collapsed > :is(h1, h2, h3, h4, h5, h6) > .heading-collapse-indicator,
+.markdown-rendered .heading-collapse-indicator.is-collapsed {
+  opacity: 1;
+}
+
+.markdown-rendered .is-collapsed > :is(h1, h2, h3, h4, h5, h6) > .heading-collapse-indicator,
+.markdown-rendered .heading-collapse-indicator.is-collapsed {
+  color: var(--collapse-icon-color-collapsed);
+}
+
+.markdown-rendered .is-collapsed > :is(h1, h2, h3, h4, h5, h6) > .heading-collapse-indicator svg.svg-icon,
+.markdown-rendered .heading-collapse-indicator.is-collapsed svg.svg-icon {
+  transform: rotate(-90deg);
+}
+
+.markdown-preview-view:not(.allow-fold-headings) .heading-collapse-indicator {
+  display: none;
+}
+
+/* Inline formatting (SPEC §5.2.3, §5.2.18) */
+.markdown-rendered strong,
+.markdown-rendered b {
+  font-weight: var(--bold-weight);
+  color: var(--bold-color, inherit);
+}
+
+.markdown-rendered em,
+.markdown-rendered i {
+  font-style: italic;
+  color: var(--italic-color, inherit);
+}
+
+.markdown-rendered del,
+.markdown-rendered s {
+  text-decoration: line-through;
+}
+
+.markdown-rendered u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-rendered mark {
+  background-color: var(--text-highlight-bg);
+  color: var(--text-normal);
+  padding: 0 0.12em;
+  border-radius: 2px;
+}
+
+.markdown-rendered mark.highlight-red {
+  background-color: var(--highlight-red-bg);
+}
+
+.markdown-rendered mark.highlight-orange {
+  background-color: var(--highlight-orange-bg);
+}
+
+.markdown-rendered mark.highlight-yellow {
+  background-color: var(--highlight-yellow-bg);
+}
+
+.markdown-rendered mark.highlight-green {
+  background-color: var(--highlight-green-bg);
+}
+
+.markdown-rendered mark.highlight-blue {
+  background-color: var(--highlight-blue-bg);
+}
+
+.markdown-rendered mark.highlight-purple {
+  background-color: var(--highlight-purple-bg);
+}
+
+.markdown-rendered kbd {
+  font-family: var(--font-monospace);
+  font-size: var(--font-smallest);
+  color: var(--text-normal);
+  background-color: var(--background-primary-alt);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  padding: 0.1em 0.45em;
+  box-shadow: inset 0 -1px 0 var(--background-modifier-border);
+}
+
+.markdown-rendered sub,
+.markdown-rendered sup {
+  font-size: 0.75em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.markdown-rendered sup {
+  top: -0.45em;
+}
+
+.markdown-rendered sub {
+  bottom: -0.22em;
+}
+
+.markdown-rendered abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+/* Blockquotes (SPEC §5.2.4, §7.5) */
+.markdown-rendered blockquote {
+  color: var(--blockquote-color);
+  font-style: var(--blockquote-font-style);
+  background-color: var(--blockquote-background-color);
+  border-inline-start: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  padding-block: 0;
+  padding-inline-start: var(--size-4-6);
+  padding-inline-end: 0;
+  margin-inline: 0;
+  margin-block: var(--p-spacing);
+}
+
+.markdown-rendered blockquote > p:first-child {
+  margin-top: 0;
+}
+
+.markdown-rendered blockquote > p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-rendered blockquote blockquote {
+  margin-block: var(--size-4-2);
+}
+
+/* Lists, Obsidian bullets, indentation guides, list folding (SPEC §5.2.5, §5.3 I-02, §7.3.1, §7.5) */
+.markdown-rendered ul,
+.markdown-rendered ol {
+  padding-inline-start: var(--list-indent);
+  margin-block: var(--p-spacing);
+}
+
+.markdown-rendered li > ul,
+.markdown-rendered li > ol {
+  margin-block: var(--list-spacing);
+  position: relative;
+}
+
+.markdown-rendered ul.has-list-bullet {
+  list-style: none;
+}
+
+.markdown-rendered li {
+  position: relative;
+  padding-block: var(--list-spacing);
+}
+
+.markdown-rendered li > p {
+  margin-block: var(--size-4-1);
+}
+
+.markdown-rendered li > p:first-child {
+  margin-top: 0;
+}
+
+.markdown-rendered li > p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-rendered ol > li::marker {
+  color: var(--list-marker-color);
+}
+
+.markdown-rendered ul.has-list-bullet > li > .list-bullet {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--list-bullet-end-padding));
+  top: 0;
+  height: calc(var(--line-height-normal) * 1em);
+  width: 1em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.markdown-rendered ul.has-list-bullet > li > .list-bullet::after {
+  content: '';
+  display: block;
+  width: var(--list-bullet-size);
+  height: var(--list-bullet-size);
+  border-radius: var(--list-bullet-radius);
+  border: var(--list-bullet-border);
+  transform: var(--list-bullet-transform);
+  background-color: var(--list-marker-color);
+  transition:
+    background-color var(--anim-duration-fast) ease,
+    box-shadow var(--anim-duration-fast) ease;
+}
+
+.markdown-rendered ul.has-list-bullet > li:hover > .list-bullet::after {
+  background-color: var(--list-marker-color-hover);
+}
+
+.markdown-rendered ul.has-list-bullet > li.is-collapsed > .list-bullet::after {
+  background-color: var(--list-marker-color-collapsed);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--list-marker-color-collapsed) 25%, transparent);
+}
+
+.markdown-rendered li.is-collapsed > ul,
+.markdown-rendered li.is-collapsed > ol {
+  display: none;
+}
+
+.markdown-rendered .list-collapse-indicator {
+  position: absolute;
+  inset-inline-start: -2.2em;
+  top: 0;
+  height: calc(var(--line-height-normal) * 1em);
+  width: 1.15em;
+  opacity: 0;
+}
+
+.markdown-rendered li.task-list-item > .list-collapse-indicator {
+  inset-inline-start: -2.5em;
+}
+
+.markdown-rendered li:hover > .list-collapse-indicator,
+.markdown-rendered .list-collapse-indicator:focus-visible,
+.markdown-rendered li.is-collapsed > .list-collapse-indicator,
+.markdown-rendered .list-collapse-indicator.is-collapsed {
+  opacity: 1;
+}
+
+.markdown-rendered li.is-collapsed > .list-collapse-indicator,
+.markdown-rendered .list-collapse-indicator.is-collapsed {
+  color: var(--collapse-icon-color-collapsed);
+}
+
+.markdown-rendered li.is-collapsed > .list-collapse-indicator svg.svg-icon,
+.markdown-rendered .list-collapse-indicator.is-collapsed svg.svg-icon {
+  transform: rotate(-90deg);
+}
+
+.markdown-preview-view:not(.allow-fold-lists) .list-collapse-indicator {
+  display: none;
+}
+
+/* Indentation guides on nested lists (SPEC §5.2.5, §7.5) */
+.markdown-preview-view.show-indentation-guide li > ul::before,
+.markdown-preview-view.show-indentation-guide li > ol::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: var(--indentation-guide-reading-indent);
+  top: 0;
+  bottom: 0;
+  border-inline-end: var(--indentation-guide-width) solid var(--indentation-guide-color);
+  pointer-events: none;
+}
+
+.markdown-preview-view.show-indentation-guide li.task-list-item > ul::before,
+.markdown-preview-view.show-indentation-guide li.task-list-item > ol::before {
+  inset-inline-start: calc(-0.5em - var(--checkbox-size) / 2);
+}
+
+/* Task lists & checkboxes (SPEC §5.2.6, §5.3 I-04, §7.3.1, §7.5) */
+.markdown-rendered ul.contains-task-list {
+  list-style: none;
+}
+
+.markdown-rendered ul.contains-task-list > li.task-list-item {
+  list-style: none;
+}
+
+.markdown-rendered li.task-list-item > .list-bullet {
+  display: none;
+}
+
+.markdown-rendered input[type='checkbox'].task-list-item-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0;
+  margin-inline-end: 0.5em;
+  vertical-align: -2px;
+  position: relative;
+  flex-shrink: 0;
+  border-radius: var(--checkbox-radius);
+  border: 1px solid var(--checkbox-border-color);
+  background-color: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--anim-duration-superfast) ease,
+    border-color var(--anim-duration-superfast) ease;
+}
+
+.markdown-rendered ul.contains-task-list > li.task-list-item > input[type='checkbox'].task-list-item-checkbox,
+.markdown-rendered
+  ul.contains-task-list
+  > li.task-list-item
+  > p:first-child
+  > input[type='checkbox'].task-list-item-checkbox {
+  margin-inline-start: calc(-1 * var(--checkbox-size) - 0.5em);
+}
+
+.markdown-rendered input[type='checkbox'].task-list-item-checkbox:hover:not(:disabled) {
+  border-color: var(--checkbox-border-color-hover);
+}
+
+.markdown-rendered input[type='checkbox'].task-list-item-checkbox:checked {
+  background-color: var(--checkbox-color);
+  border-color: var(--checkbox-color);
+}
+
+.markdown-rendered input[type='checkbox'].task-list-item-checkbox:checked:hover:not(:disabled) {
+  background-color: var(--checkbox-color-hover);
+  border-color: var(--checkbox-color-hover);
+}
+
+.markdown-rendered input[type='checkbox'].task-list-item-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--checkbox-marker-color);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2.25 6.25L4.75 8.75L9.75 3.25'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2.25 6.25L4.75 8.75L9.75 3.25'/%3E%3C/svg%3E");
+  mask-size: 11px 11px;
+  -webkit-mask-size: 11px 11px;
+  mask-position: center;
+  -webkit-mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.markdown-rendered input[type='checkbox'].task-list-item-checkbox:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.markdown-rendered li.task-list-item.is-checked {
+  color: var(--checklist-done-color);
+  text-decoration: var(--checklist-done-decoration);
+}
+
+/* Horizontal rules (SPEC §5.2.7, §7.5) */
+.markdown-rendered hr {
+  border: none;
+  border-top: var(--hr-thickness) solid var(--hr-color);
+  margin-block: 2rem;
+}
+
+/* Inline code & base code block layout (full Prism highlighting & copy button in code.css) */
+.markdown-rendered code {
+  font-family: var(--font-monospace);
+  font-size: var(--code-size);
+  color: var(--code-normal);
+  background-color: var(--code-background);
+  border-radius: var(--code-radius);
+  padding: 0.12em 0.32em;
+}
+
+.markdown-rendered pre {
+  position: relative;
+  padding: var(--size-4-3) var(--size-4-4);
+  margin-block: var(--p-spacing);
+  background-color: var(--code-background);
+  border-radius: var(--code-radius);
+  border: var(--code-border-width) solid var(--code-border-color);
+  overflow-x: auto;
+  white-space: var(--code-white-space);
+  tab-size: 4;
+}
+
+.markdown-rendered pre > code {
+  display: block;
+  padding: 0;
+  background-color: transparent;
+  border-radius: 0;
+  font-size: var(--code-size);
+  line-height: var(--line-height-normal);
+  white-space: inherit;
+  word-break: break-word;
+}
+
+/* Tables (SPEC §5.2.9, §7.5) */
+.markdown-rendered .el-table {
+  overflow-x: auto;
+  margin-block: var(--p-spacing);
+}
+
+.markdown-rendered table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  background-color: var(--table-background);
+  font-size: var(--table-text-size);
+  line-height: var(--table-line-height);
+  color: var(--table-text-color);
+  margin-block: var(--p-spacing);
+}
+
+.markdown-rendered .el-table > table {
+  margin-block: 0;
+}
+
+.markdown-rendered th,
+.markdown-rendered td {
+  border: var(--table-border-width) solid var(--table-border-color);
+  padding: var(--size-2-3) var(--size-4-3);
+  vertical-align: top;
+  white-space: var(--table-white-space);
+  min-width: var(--table-column-min-width);
+  max-width: var(--table-column-max-width);
+}
+
+.markdown-rendered th {
+  font-family: var(--table-header-font);
+  font-size: var(--table-header-size);
+  font-weight: var(--table-header-weight);
+  color: var(--table-header-color);
+  background-color: var(--table-header-background);
+  border-width: var(--table-header-border-width);
+  border-color: var(--table-header-border-color);
+  text-align: start;
+}
+
+.markdown-rendered tbody tr:nth-child(even) {
+  background-color: var(--table-row-alt-background);
+}
+
+.markdown-rendered tbody tr:hover {
+  background-color: var(--table-row-background-hover);
+}
+
+/* Links (SPEC §5.2.10, §7.3.1, §7.5) */
+.markdown-rendered a {
+  color: var(--link-color);
+  font-weight: var(--link-weight);
+  text-decoration: var(--link-decoration);
+  text-decoration-thickness: var(--link-decoration-thickness);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.markdown-rendered a:hover {
+  color: var(--link-color-hover);
+  text-decoration: var(--link-decoration-hover);
+}
+
+.markdown-rendered a.external-link {
+  color: var(--link-external-color);
+  text-decoration: var(--link-external-decoration);
+  filter: var(--link-external-filter);
+}
+
+.markdown-rendered a.external-link:hover {
+  color: var(--link-external-color-hover);
+  text-decoration: var(--link-external-decoration-hover);
+}
+
+.markdown-rendered a.external-link:not(:has(img))::after {
+  content: '';
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-inline-start: 0.2em;
+  vertical-align: 0.05em;
+  background-color: currentColor;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h7v7'/%3E%3Cpath d='M13 3L5 11'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h7v7'/%3E%3Cpath d='M13 3L5 11'/%3E%3C/svg%3E");
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  opacity: 0.8;
+}
+
+.markdown-rendered a.internal-link {
+  color: var(--link-color);
+  text-decoration: var(--link-decoration);
+}
+
+.markdown-rendered a.internal-link:hover {
+  color: var(--link-color-hover);
+  text-decoration: var(--link-decoration-hover);
+}
+
+.markdown-rendered .internal-link.is-unresolved,
+.markdown-rendered .internal-link.is-disabled,
+.markdown-rendered .external-link.is-disabled {
+  color: var(--link-unresolved-color);
+  opacity: var(--link-unresolved-opacity);
+  text-decoration: underline;
+  text-decoration-style: var(--link-unresolved-decoration-style);
+  text-decoration-color: var(--link-unresolved-decoration-color);
+  text-underline-offset: 2px;
+  cursor: default;
+}
+
+/* Tags (SPEC §5.2.15, §7.3.1, §7.5) */
+.markdown-rendered a.tag {
+  display: inline-block;
+  font-size: var(--tag-size);
+  font-weight: var(--tag-weight);
+  color: var(--tag-color);
+  background-color: var(--tag-background);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  border-radius: var(--tag-radius);
+  padding: var(--tag-padding-y) var(--tag-padding-x);
+  line-height: 1.15;
+  text-decoration: var(--tag-decoration);
+  vertical-align: baseline;
+  transition:
+    background-color var(--anim-duration-superfast) ease,
+    color var(--anim-duration-superfast) ease,
+    border-color var(--anim-duration-superfast) ease;
+}
+
+.markdown-rendered a.tag:hover {
+  color: var(--tag-color-hover);
+  background-color: var(--tag-background-hover);
+  border-color: var(--tag-border-color-hover);
+  text-decoration: var(--tag-decoration-hover);
+}
+
+/* Images, audio, video, embeds & placeholders (SPEC §5.2.11, §7.3.1) */
+.markdown-rendered img {
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.markdown-rendered img:not([height]) {
+  height: auto;
+}
+
+.markdown-rendered audio {
+  display: block;
+  max-width: 100%;
+  margin-block: var(--size-4-2);
+}
+
+.markdown-rendered video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: var(--size-4-2);
+  border-radius: var(--radius-s);
+}
+
+.markdown-rendered iframe {
+  display: block;
+  max-width: 100%;
+  margin-block: var(--p-spacing);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.markdown-rendered .internal-embed.media-embed {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.markdown-rendered .internal-embed.audio-embed,
+.markdown-rendered .internal-embed.video-embed {
+  display: block;
+}
+
+.markdown-rendered .internal-embed.mod-unsupported,
+.markdown-rendered .internal-embed.mod-empty,
+.markdown-rendered .mod-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-3);
+  padding: var(--size-2-2) var(--size-4-3);
+  margin-block: var(--size-2-1);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-small);
+  line-height: var(--line-height-tight);
+  color: var(--text-muted);
+  background-color: var(--background-primary-alt);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+/* Footnotes (SPEC §5.2.12, §7.3.1, §7.5) */
+.markdown-rendered sup.footnote-ref {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: baseline;
+  top: -0.45em;
+}
+
+.markdown-rendered sup.footnote-ref a.footnote-link {
+  text-decoration: none;
+  color: var(--link-color);
+  padding: 0 1px;
+}
+
+.markdown-rendered sup.footnote-ref a.footnote-link:hover {
+  color: var(--link-color-hover);
+  text-decoration: underline;
+}
+
+.markdown-rendered section.footnotes {
+  font-size: var(--footnote-size);
+  color: var(--text-muted);
+  margin-top: var(--size-4-6);
+}
+
+.markdown-rendered section.footnotes hr.footnotes-sep {
+  margin-block: var(--size-4-4);
+}
+
+.markdown-rendered section.footnotes ol {
+  padding-inline-start: 1.75em;
+  margin-block: var(--size-4-2);
+}
+
+.markdown-rendered section.footnotes li.footnote-item {
+  color: var(--text-normal);
+  margin-block: var(--size-4-1);
+}
+
+.markdown-rendered section.footnotes li.footnote-item > p {
+  margin-block: var(--size-2-2);
+}
+
+.markdown-rendered a.footnote-backref {
+  text-decoration: none;
+  margin-inline-start: var(--size-2-1);
+  color: var(--link-color);
+}
+
+.markdown-rendered a.footnote-backref:hover {
+  color: var(--link-color-hover);
+  text-decoration: underline;
+}
+
+/* MathJax formulas (SPEC §5.2.16, §7.3.1) */
+.markdown-rendered .math {
+  color: var(--text-normal);
+}
+
+.markdown-rendered .math-inline {
+  display: inline;
+}
+
+.markdown-rendered .math-block {
+  display: block;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-block: var(--p-spacing);
+  padding-block: var(--size-2-2);
+}
+
+.markdown-rendered .math mjx-container {
+  color: inherit;
+}
+
+.markdown-rendered .math mjx-container[display='true'] {
+  margin: 0 !important;
+}
+
+.markdown-rendered .math:not(.is-loaded) {
+  font-family: var(--font-monospace);
+  font-size: var(--code-size);
+  color: var(--text-muted);
+}
+
+.markdown-rendered .math-error,
+.markdown-rendered mjx-merror {
+  display: inline-block;
+  color: var(--text-error);
+  background-color: color-mix(in oklch, var(--color-red) 12%, transparent);
+  border: var(--border-width) solid color-mix(in oklch, var(--color-red) 35%, transparent);
+  border-radius: var(--radius-s);
+  padding: var(--size-2-1) var(--size-4-2);
+  font-family: var(--font-monospace);
+  font-size: var(--code-size);
+}
+
+/* Mermaid diagrams (SPEC §5.2.17, §7.3.1) */
+.markdown-rendered .block-language-mermaid,
+.markdown-rendered .mermaid {
+  margin-block: var(--p-spacing);
+  text-align: center;
+  overflow-x: auto;
+}
+
+.markdown-rendered .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-rendered .mermaid-error {
+  text-align: start;
+  color: var(--text-error);
+  background-color: color-mix(in oklch, var(--color-red) 10%, transparent);
+  border: var(--border-width) solid color-mix(in oklch, var(--color-red) 35%, transparent);
+  border-radius: var(--radius-s);
+  padding: var(--size-4-3);
+  font-family: var(--font-monospace);
+  font-size: var(--code-size);
+  white-space: pre-wrap;
+}
+
+/* Raw HTML elements (SPEC §5.2.18) */
+.markdown-rendered details {
+  margin-block: var(--p-spacing);
+  padding: var(--size-4-2) var(--size-4-3);
+  background-color: var(--background-primary-alt);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.markdown-rendered details > summary {
+  cursor: pointer;
+  font-weight: var(--font-medium);
+  color: var(--text-normal);
+}
+
+.markdown-rendered details[open] > summary {
+  margin-bottom: var(--size-4-2);
+}
+
+.markdown-rendered figure {
+  margin-block: var(--p-spacing);
+  margin-inline: 0;
+}
+
+.markdown-rendered figcaption {
+  margin-top: var(--size-4-1);
+  font-size: var(--font-smaller);
+  color: var(--text-muted);
+}
+
+.markdown-rendered dl {
+  margin-block: var(--p-spacing);
+}
+
+.markdown-rendered dt {
+  font-weight: var(--font-semibold);
+}
+
+.markdown-rendered dd {
+  margin-inline-start: var(--list-indent);
+  margin-bottom: var(--size-4-2);
+}

@@ -1,1 +1,74 @@
-/* Owner: W4 / agy-a. SPEC §5.11, §7.5. */
+/* Owner: W4 / agy-a. SPEC §5.11, §7.5. Dark theme palette and dark-calibrated semantics. */
+
+.theme-dark {
+  color-scheme: dark;
+
+  /* Base monochrome scale (SPEC §7.5 exact values) */
+  --color-base-00: #1c1c1c;
+  --color-base-05: #212121;
+  --color-base-10: #232323;
+  --color-base-20: #282828;
+  --color-base-25: #2e2e2e;
+  --color-base-30: #333333;
+  --color-base-35: #3f3f3f;
+  --color-base-40: #555555;
+  --color-base-50: #666666;
+  --color-base-60: #999999;
+  --color-base-70: #b3b3b3;
+  --color-base-100: #dadada;
+
+  --mono-0: #000000;
+  --mono-100: #ffffff;
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  /* Extended palette (SPEC §7.5 exact values + -rgb compatibility channels) */
+  --color-red-rgb: 251, 70, 76;
+  --color-red: #fb464c;
+  --color-orange-rgb: 233, 151, 63;
+  --color-orange: #e9973f;
+  --color-yellow-rgb: 224, 222, 113;
+  --color-yellow: #e0de71;
+  --color-green-rgb: 68, 207, 110;
+  --color-green: #44cf6e;
+  --color-cyan-rgb: 83, 223, 221;
+  --color-cyan: #53dfdd;
+  --color-blue-rgb: 2, 122, 255;
+  --color-blue: #027aff;
+  --color-purple-rgb: 168, 130, 255;
+  --color-purple: #a882ff;
+  --color-pink-rgb: 250, 153, 205;
+  --color-pink: #fa99cd;
+
+  /* Accent derivatives calibrated for WCAG AA contrast on dark surfaces */
+  --color-accent-1: hsl(calc(var(--accent-h) - 3), calc(var(--accent-s) * 1.02), calc(var(--accent-l) * 1.15));
+  --color-accent-2: hsl(calc(var(--accent-h) - 5), calc(var(--accent-s) * 1.05), calc(var(--accent-l) * 1.29));
+
+  /* Dark interactive surfaces & modifiers (SPEC §7.5) */
+  --interactive-normal: var(--color-base-30);
+  --interactive-hover: var(--color-base-35);
+  --interactive-accent: hsl(var(--accent-h), var(--accent-s), calc(var(--accent-l) * 0.9));
+  --interactive-accent-hover: var(--color-accent);
+
+  --background-modifier-form-field: var(--color-base-25);
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.3);
+  --background-modifier-cover: rgba(0, 0, 0, 0.65);
+  --background-modifier-message: rgba(46, 46, 46, 0.96);
+
+  --text-highlight-bg: rgba(255, 208, 0, 0.35);
+  --search-match-bg: rgba(255, 208, 0, 0.3);
+  --search-match-current-bg: rgba(255, 136, 0, 0.55);
+
+  --callout-blend-mode: lighten;
+
+  /* Elevation shadows */
+  --shadow-s: 0px 1px 2px rgba(0, 0, 0, 0.2), 0px 3.4px 6.7px rgba(0, 0, 0, 0.25), 0px 15px 30px rgba(0, 0, 0, 0.35);
+  --shadow-l:
+    0px 1.8px 7.3px rgba(0, 0, 0, 0.35), 0px 6.3px 24.7px rgba(0, 0, 0, 0.48), 0px 24px 72px rgba(0, 0, 0, 0.65);
+  --input-shadow:
+    inset 0 0.5px 0.5px 0.5px rgba(255, 255, 255, 0.08), 0 2px 4px 0 rgba(0, 0, 0, 0.2),
+    0 1px 1.5px 0 rgba(0, 0, 0, 0.14);
+  --input-shadow-hover:
+    inset 0 0.5px 1px 0.5px rgba(255, 255, 255, 0.14), 0 2px 3px 0 rgba(0, 0, 0, 0.32),
+    0 1px 1.5px 0 rgba(0, 0, 0, 0.22);
+}
