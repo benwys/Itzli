@@ -9,6 +9,15 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v) && !(v instanceof Date);
 }
 
+function checkAliases(value: unknown, visiting = new WeakSet<object>(), checked = new WeakSet<object>()): void {
+  if (typeof value !== 'object' || value === null || checked.has(value)) return;
+  if (visiting.has(value)) throw new Error('Circular YAML alias in frontmatter');
+  visiting.add(value);
+  for (const child of Object.values(value)) checkAliases(child, visiting, checked);
+  visiting.delete(value);
+  checked.add(value);
+}
+
 function scalarText(v: unknown): string {
   if (v === null || v === undefined) return '';
   if (typeof v === 'string') return v;
@@ -101,6 +110,7 @@ export function parseFrontmatter(lines: readonly string[]): Frontmatter | null {
           return fm;
         }
         data = doc.toJS() ?? {};
+        checkAliases(data);
       } catch (e) {
         fm.error = e instanceof Error ? e.message : String(e);
         return fm;

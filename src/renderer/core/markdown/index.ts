@@ -5,7 +5,8 @@
 import type { MarkdownIt, Token } from 'markdown-it';
 import { parseFrontmatter } from './frontmatter';
 import { createMarkdown, type OfmEnv, type OfmTokenMeta } from './ofm';
-import { sanitizeSections } from './sanitize';
+import { sanitizeFootnotes, sanitizeHtml, sanitizeSections } from './sanitize';
+import type { SanitizedFootnotes, SanitizeOptions } from './sanitize';
 import { countWords } from './text';
 import type { HeadingLevel, RenderOptions, RenderResult, Section } from './types';
 
@@ -97,6 +98,35 @@ function splitSections(tokens: Token[], lines: string[]): { groups: Group[]; foo
   return { groups, footnotes: [] };
 }
 
+function renderFootnotes(md: MarkdownIt, tokens: Token[], env: OfmEnv, opts: SanitizeOptions): SanitizedFootnotes {
+  const footer = md.renderer.render(tokens, md.options, env);
+  if (!hasRawHtml(tokens)) return sanitizeFootnotes(footer, opts);
+
+  // Raw HTML can change the footer's list structure. Isolate popovers at their Markdown token boundaries.
+  const ids: string[] = [];
+  const htmls: string[] = [];
+  const isolated: boolean[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (token.type !== 'footnote_open') continue;
+    const inner: Token[] = [];
+    for (i++; i < tokens.length && tokens[i]!.type !== 'footnote_close'; i++) {
+      if (tokens[i]!.type !== 'footnote_anchor') inner.push(tokens[i]!);
+    }
+    ids.push(String((token.meta as { id: number }).id + 1));
+    htmls.push(md.renderer.render(inner, md.options, env));
+    isolated.push(hasRawHtml(inner));
+  }
+  return {
+    html: sanitizeHtml(footer, opts).trim(),
+    items: sanitizeSections(htmls, isolated, opts).map(({ html, text }, i) => ({
+      id: ids[i]!,
+      html: html.trim(),
+      text,
+    })),
+  };
+}
+
 /** Renders a Markdown document (EOL already normalized to `\n`, BOM stripped) to sections + metadata. */
 export function renderMarkdown(source: string, opts: RenderOptions): RenderResult {
   md ??= createMarkdown();
@@ -114,40 +144,21 @@ export function renderMarkdown(source: string, opts: RenderOptions): RenderResul
     loadRemoteImages: opts.loadRemoteImages,
     features: { math: false, mermaid: false, code: false, tasks: false, embeds: false },
     usedSlugs: new Set(),
+    nextSlugSuffix: new Map(),
     headings: [],
-    footnoteLines: {},
+    footnoteLines: new Map(),
   };
   const tokens = md.parse(body, env);
   const { groups, footnotes: fnTokens } = splitSections(tokens, lines);
 
-  // footnotes: whole section + per-footnote content (without back-references) for popovers
-  const fnHtml: string[] = [];
-  const fnIds: string[] = [];
-  if (fnTokens.length) {
-    for (let i = 0; i < fnTokens.length; i++) {
-      if (fnTokens[i]!.type !== 'footnote_open') continue;
-      let j = i + 1;
-      const inner: Token[] = [];
-      for (; j < fnTokens.length && fnTokens[j]!.type !== 'footnote_close'; j++) {
-        if (fnTokens[j]!.type !== 'footnote_anchor') inner.push(fnTokens[j]!);
-      }
-      fnIds.push(String((fnTokens[i]!.meta as { id: number }).id + 1));
-      fnHtml.push(md.renderer.render(inner, md.options, env));
-      i = j;
-    }
-  }
-
   const htmls = groups.map((g) => md!.renderer.render(g.tokens, md!.options, env));
   const isolated = groups.map((g) => g.rawHtml);
-  if (fnTokens.length) {
-    htmls.push(md.renderer.render(fnTokens, md.options, env), ...fnHtml);
-    isolated.push(false, ...fnHtml.map(() => false));
-  }
-  const clean = sanitizeSections(htmls, isolated, {
+  const sanitizeOpts = {
     allowIframes: opts.allowIframes,
     loadRemoteImages: opts.loadRemoteImages,
     docDir: opts.docDir,
-  });
+  };
+  const clean = sanitizeSections(htmls, isolated, sanitizeOpts);
 
   const sections: Section[] = [];
   const texts: string[] = [];
@@ -166,12 +177,12 @@ export function renderMarkdown(source: string, opts: RenderOptions): RenderResul
   const footnotes: Record<string, string> = {};
   let footnotesHtml: string | null = null;
   if (fnTokens.length) {
-    footnotesHtml = clean[groups.length]!.html.trim();
-    fnIds.forEach((id, k) => {
-      const c = clean[groups.length + 1 + k]!;
-      footnotes[id] = c.html.trim();
-      texts.push(c.text);
-    });
+    const fn = renderFootnotes(md, fnTokens, env, sanitizeOpts);
+    footnotesHtml = fn.html;
+    for (const item of fn.items) {
+      footnotes[item.id] = item.html;
+      texts.push(item.text);
+    }
   }
 
   return {

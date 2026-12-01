@@ -30,8 +30,9 @@ export type OfmEnv = {
   loadRemoteImages: boolean;
   features: OfmFeatures;
   usedSlugs: Set<string>;
+  nextSlugSuffix: Map<string, number>;
   headings: HeadingInfo[];
-  footnoteLines: Record<string, number>;
+  footnoteLines: Map<string, number>;
   footnotes?: { refs?: Record<string, number>; list?: FootnoteEntry[] };
 };
 
@@ -204,7 +205,7 @@ function footnoteDef(state: StateBlock, startLine: number, endLine: number, sile
   env.footnotes ??= {};
   env.footnotes.refs ??= {};
   if (env.footnotes.refs[`:${label}`] === undefined) env.footnotes.refs[`:${label}`] = -1;
-  env.footnoteLines[label] ??= startLine;
+  if (!env.footnoteLines.has(label)) env.footnoteLines.set(label, startLine);
 
   const open = new state.Token('footnote_reference_open', '', 1);
   open.meta = { label };
@@ -568,7 +569,7 @@ function inlinePass(state: StateCore): void {
     else if (t.type === 'list_item_close') items.pop();
     if (t.type === 'heading_open') {
       const text = inlineText(tokens[i + 1]?.children ?? null);
-      const id = headingSlug(text, env.usedSlugs);
+      const id = headingSlug(text, env.usedSlugs, env.nextSlugSuffix);
       t.attrSet('data-heading', text);
       t.attrSet('id', id);
       t.attrSet('dir', 'auto');
@@ -735,7 +736,7 @@ function installRenderer(md: Md): void {
     const t = tokens[idx]!;
     const e = envOf(env);
     const entry = e.footnotes?.list?.[(t.meta as { id: number }).id];
-    const line = entry?.label !== undefined ? e.footnoteLines[entry.label] : entry?.line;
+    const line = entry?.label !== undefined ? e.footnoteLines.get(entry.label) : entry?.line;
     return `<li id="fn-${fnNum(t)}" class="footnote-item"${line !== undefined ? ` data-line="${line}"` : ''}>`;
   };
   r.footnote_close = () => '</li>\n';

@@ -32,6 +32,31 @@ describe('countWords / headingSlug', () => {
     expect(headingSlug('a_b  c?', used)).toBe('a_b--c');
     expect(headingSlug('!!!', used)).toBe('heading');
   });
+  it('resumes suffix searches for repeated headings and skips literal collisions', () => {
+    class CountingSet extends Set<string> {
+      lookups = 0;
+
+      override has(value: string): boolean {
+        this.lookups++;
+        return super.has(value);
+      }
+    }
+    const used = new CountingSet(['heading', 'heading-1', 'heading-3']);
+    const suffixes = new Map<string, number>();
+    const duplicates = Array.from({ length: 10_000 }, () => headingSlug('Heading', used, suffixes));
+    expect(duplicates.slice(0, 3)).toEqual(['heading-2', 'heading-4', 'heading-5']);
+    expect(duplicates.at(-1)).toBe('heading-10002');
+    expect(used.size).toBe(10_003);
+    expect(used.lookups).toBeLessThan(30_000);
+
+    const doc = '# Heading\n# Heading-1\n# Heading\n# Heading';
+    expect(render(doc).headings.map((heading) => heading.id)).toEqual([
+      'heading',
+      'heading-1',
+      'heading-2',
+      'heading-3',
+    ]);
+  });
 });
 
 describe('frontmatter (§5.4)', () => {
@@ -67,6 +92,23 @@ describe('frontmatter (§5.4)', () => {
     expect(bad.sections.map((s) => s.kind)).toEqual(['p']);
     expect(render('---\n---\nx').frontmatter).toMatchObject({ data: {}, properties: [] });
     expect(render('---\nnot closed').frontmatter).toBeNull();
+  });
+  it.each(['tags: &self [*self]', 'data: &self { again: *self }'])(
+    'reports cyclic aliases in %s and renders the body',
+    (raw) => {
+      const r = render(`---\n${raw}\n---\n\nBody remains visible.`);
+      expect(r.frontmatter).toMatchObject({
+        raw,
+        error: 'Circular YAML alias in frontmatter',
+        data: null,
+        properties: [],
+      });
+      expect(r.sections[0]).toMatchObject({ lineStart: 4, html: '<p dir="auto">Body remains visible.</p>' });
+    },
+  );
+  it('allows shared references to acyclic YAML values', () => {
+    const r = render('---\nitems: &items [a, b]\ntags: *items\naliases: *items\n---\nBody');
+    expect(r.frontmatter).toMatchObject({ error: null, tags: ['a', 'b'], data: { items: ['a', 'b'] } });
   });
 });
 
@@ -218,6 +260,31 @@ describe('links, wikilinks, embeds, images (§5.2.10, §5.2.11)', () => {
     );
     expect(html('![r](https://x.y/i.png)')).toContain('<img src="https://x.y/i.png" alt="r"');
   });
+  it('filters responsive image candidates on img and picture source without discarding local alternatives', () => {
+    const doc = [
+      '<picture><source srcset="https://example.test/large.webp 2x, local.webp 1x"><img src="https://example.test/fallback.png" alt="mixed"></picture>',
+      '<img srcset="local.png, //example.test/large.png 2x" alt="local">',
+      '<img srcset="https://example.test/only.png 2x" alt="remote">',
+      '<picture><source srcset="//example.test/only.webp"><img alt="remote picture"></picture>',
+    ].join('\n\n');
+    const rendered = html(doc, { loadRemoteImages: false });
+    expect(rendered).toContain(
+      '<source srcset="itzli-asset://local/%2Fdoc%2Flocal.webp 1x"><img alt="mixed" loading="lazy">',
+    );
+    expect(rendered).toContain('<img srcset="itzli-asset://local/%2Fdoc%2Flocal.png" alt="local"');
+    expect(rendered).toContain('data-src="https://example.test/only.png" class="is-remote-blocked"');
+    expect(rendered).toContain('data-src="//example.test/only.webp" class="is-remote-blocked"');
+    expect(rendered).not.toContain('example.test/large');
+    expect(html(doc)).toContain(
+      'srcset="https://example.test/large.webp 2x, itzli-asset://local/%2Fdoc%2Flocal.webp 1x"',
+    );
+  });
+  it('keeps commas inside srcset URLs', () => {
+    const rendered = html('<img srcset="data:image/png;base64,AAAA 1x, large,variant.png 2x">');
+    expect(rendered).toContain(
+      'srcset="data:image/png;base64,AAAA 1x, itzli-asset://local/%2Fdoc%2Flarge%2Cvariant.png 2x"',
+    );
+  });
   it('embeds: image/audio/video/unsupported, \\| in tables', () => {
     const h = html('![[a.png|300]] ![[s.mp3]] ![[v.webm]] ![[Note#H]] ![[x.pdf]]');
     expect(h).toContain(
@@ -252,6 +319,22 @@ describe('footnotes and block ids (§5.2.12, §5.2.19)', () => {
     expect(r.footnotesHtml).toContain('<a href="#fnref-1-2" class="footnote-backref footnote-link">↩︎</a>');
     expect(r.sections).toHaveLength(1);
     expect(render('x').footnotesHtml).toBeNull();
+  });
+  it('maps footnote labels matching Object prototype names to definition lines', () => {
+    const r = render('a[^toString] b[^__proto__]\n\n[^toString]: A\n[^__proto__]: B');
+    expect(r.footnotesHtml).toContain('id="fn-1" class="footnote-item" data-line="2"');
+    expect(r.footnotesHtml).toContain('id="fn-2" class="footnote-item" data-line="3"');
+  });
+  it('takes popover text from the footer while counting the body once and keeping backlinks in the footer', () => {
+    const r = render('Here[^a] and again[^a].\n\n[^a]: A **formatted** word.');
+    expect(r.footnotesHtml?.match(/class="footnote-backref footnote-link"/g)).toHaveLength(2);
+    expect(r.footnotes).toEqual({ '1': '<p dir="auto">A <strong>formatted</strong> word.</p>' });
+    expect(r.stats).toEqual(countWords('Here[1] and again[1].\nA formatted word.'));
+  });
+  it('isolates raw HTML in footnote popovers and preserves neighboring definitions', () => {
+    const r = render('a[^a] b[^b]\n\n[^a]: <div onclick="doSomething()">raw\n\n[^b]: **next**');
+    expect(r.footnotes).toEqual({ '1': '<div>raw\n</div>', '2': '<p dir="auto"><strong>next</strong></p>' });
+    expect(r.footnotesHtml).not.toContain('onclick');
   });
   it('block ids at paragraph end, in list items and on their own line', () => {
     const r = render('para ^p1\n\n- item ^li1\n\n> quote\n\n^q1');

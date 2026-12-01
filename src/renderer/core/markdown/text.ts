@@ -32,9 +32,10 @@ export function countWords(text: string): { words: number; characters: number } 
 
 /**
  * GitHub-style slug: lower case, punctuation removed (letters, marks, digits, `_`, `-` and spaces kept),
- * every space becomes `-`. Duplicates get `-1`, `-2`, … The slug is added to `used`.
+ * every space becomes `-`. Duplicates get `-1`, `-2`, … (skipping suffixes taken by literal headings).
+ * The slug is added to `used`. When `used` only grows, `nextSuffix` can cache where to resume for each base.
  */
-export function headingSlug(text: string, used: Set<string>): string {
+export function headingSlug(text: string, used: Set<string>, nextSuffix?: Map<string, number>): string {
   const base =
     text
       .trim()
@@ -43,7 +44,13 @@ export function headingSlug(text: string, used: Set<string>): string {
       .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
       .replace(/ /g, '-') || 'heading';
   let slug = base;
-  for (let i = 1; used.has(slug); i++) slug = `${base}-${i}`;
+  if (used.has(slug)) {
+    let suffix = nextSuffix?.get(base) ?? 1;
+    do {
+      slug = `${base}-${suffix++}`;
+    } while (used.has(slug));
+    nextSuffix?.set(base, suffix);
+  }
   used.add(slug);
   return slug;
 }
