@@ -1,25 +1,40 @@
-# Owner: W2 / chatgpt-a (SPEC §5.1 F-11). PHASE-0 baseline.
 appId: dev.itzli.reader
 productName: Itzli
 executableName: itzli
+artifactName: ${name}-${version}-${arch}.${ext}
+publish: null
 directories:
   output: dist
   buildResources: build
+electronDist: node_modules/electron/dist
+# electron-vite bundles the runtime dependencies into out/.
+npmRebuild: false
 files:
   - out/**
-  - package.json
+  - '!**/node_modules/**'
 asar: true
+extraMetadata:
+  desktopName: itzli.desktop
 linux:
   target: [dir, AppImage, tar.gz]
   category: Office
-  icon: build/icons
+  syncDesktopName: true
   mimeTypes: [text/markdown, text/x-markdown]
   desktop:
     entry:
       Name: Itzli
-      Comment: Markdown reader
+      Comment: Read Markdown files
       Categories: Office;Viewer;Utility;
       MimeType: text/markdown;text/x-markdown;
+  extraFiles:
+    - from: build
+      to: share/itzli
+      filter:
+        - itzli.desktop
+        - icon.svg
+        - icons/*.png
+appImage:
+  executableArgs: []
 fileAssociations:
   - ext: [md, markdown, mdown, mkd, mkdn, mdwn, mdtxt, mdtext]
     name: Markdown

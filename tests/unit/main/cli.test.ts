@@ -14,6 +14,13 @@ describe('command-line arguments', () => {
       .toEqual({ paths: ['/tmp/a.md'], action: 'open' });
   });
 
+  it('accepts a percent-encoded file URL from a desktop launcher', () => {
+    expect(parseArgv(['itzli', 'file:///tmp/one%20note.md'], '/', false)).toEqual({
+      paths: ['/tmp/one note.md'],
+      action: 'open',
+    });
+  });
+
   it('recognizes help and version without treating flags as file names', () => {
     expect(parseArgv(['itzli', '--help'], '/', false)).toEqual({ paths: [], action: 'help' });
     expect(parseArgv(['electron', '.', '--version'], '/', true)).toEqual({ paths: [], action: 'version' });

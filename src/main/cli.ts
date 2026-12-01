@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export interface CliArguments {
   paths: string[];
@@ -13,6 +14,17 @@ Open each file in its own Itzli window.
   --version   Show the application version
   --          Treat subsequent arguments as file names
 `;
+
+function resolveFileArgument(arg: string, cwd: string): string {
+  if (arg.startsWith('file://')) {
+    try {
+      return fileURLToPath(arg);
+    } catch {
+      // The desktop launcher can supply a file URL. Other inputs use normal path handling.
+    }
+  }
+  return resolve(cwd, arg);
+}
 
 export function parseArgv(argv: readonly string[], cwd: string, defaultApp: boolean): CliArguments {
   const paths: string[] = [];
@@ -34,7 +46,7 @@ export function parseArgv(argv: readonly string[], cwd: string, defaultApp: bool
       skipAppEntry = false;
       continue;
     }
-    if (arg) paths.push(resolve(cwd, arg));
+    if (arg) paths.push(resolveFileArgument(arg, cwd));
   }
   return { paths, action };
 }

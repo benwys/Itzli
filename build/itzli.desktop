@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Itzli
+Comment=Read Markdown files
+Comment[pl]=Czytaj pliki Markdown
+Exec=itzli %F
+TryExec=itzli
+Icon=itzli
+Terminal=false
+StartupWMClass=itzli
+MimeType=text/markdown;text/x-markdown;
+Categories=Office;Viewer;Utility;
