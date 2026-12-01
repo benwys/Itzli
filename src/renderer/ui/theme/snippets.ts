@@ -2,8 +2,12 @@ import type { SnippetInfo } from '../../../shared/types';
 
 export const SNIPPET_ATTR = 'data-itzli-snippet';
 
+function hasCssExt(name: string): boolean {
+  return name.toLowerCase().endsWith('.css');
+}
+
 function stripCssExt(name: string): string {
-  return name.toLowerCase().endsWith('.css') ? name.slice(0, -4) : name;
+  return hasCssExt(name) ? name.slice(0, -4) : name;
 }
 
 /** Deterministic alphabetical comparator for snippet filenames (SPEC §5.11). */
@@ -13,12 +17,17 @@ export function compareSnippetNames(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Checks whether a snippet info entry matches the enabled list (exact filename or stem match). */
+/**
+ * Checks whether a snippet file matches the enabled list.
+ * Entries containing `.css` (any case) require an exact filename match so case-sensitive Linux
+ * filesystems keep `sample.css` and `sample.CSS` distinct; extensionless legacy entries fall back
+ * to matching the stem.
+ */
 export function isSnippetEnabled(snippetName: string, enabledNames: readonly string[]): boolean {
   if (enabledNames.length === 0) return false;
   if (enabledNames.includes(snippetName)) return true;
   const stem = stripCssExt(snippetName);
-  return enabledNames.some((entry) => entry === stem || stripCssExt(entry) === stem);
+  return enabledNames.some((entry) => !hasCssExt(entry) && entry === stem);
 }
 
 /**

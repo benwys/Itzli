@@ -202,6 +202,22 @@ describe('applySnippets (SPEC §5.11, A-19)', () => {
     const afterDisable = [...document.head.querySelectorAll(`style[${SNIPPET_ATTR}]`)];
     expect(afterDisable.map((n) => n.getAttribute(SNIPPET_ATTR))).toEqual(['z-last.css']);
   });
+
+  it('keeps case-distinct .css filenames separate while supporting extensionless legacy entries (#114)', () => {
+    const snippets: SnippetInfo[] = [
+      { name: 'sample.css', css: 'body { --v: lower; }' },
+      { name: 'sample.CSS', css: 'body { --v: upper; }' },
+    ];
+
+    expect(applySnippets(snippets, ['sample.css'], document)).toEqual(['sample.css']);
+    expect(document.head.querySelector(`style[${SNIPPET_ATTR}="sample.CSS"]`)).toBeNull();
+
+    expect(applySnippets(snippets, ['sample.CSS'], document)).toEqual(['sample.CSS']);
+    expect(document.head.querySelector(`style[${SNIPPET_ATTR}="sample.css"]`)).toBeNull();
+
+    // Legacy entry without `.css` extension matches by stem (deterministic ASCII tie-break)
+    expect(applySnippets(snippets, ['sample'], document)).toEqual(['sample.CSS', 'sample.css']);
+  });
 });
 
 describe('ui/theme install', () => {
@@ -237,11 +253,35 @@ describe('ui/theme install', () => {
     media.setMatches(true);
     expect(document.body.classList.contains('theme-light')).toBe(true);
 
-    // Printing guard prevents overwriting forced light theme during print preparation
+    // Printing guard preserves forced light theme mid-print, then re-syncs once `is-printing` clears (#113)
     document.body.classList.add('is-printing');
+    await Promise.resolve();
     await h.pushSettings({ theme: 'dark' });
     expect(document.body.classList.contains('theme-light')).toBe(true);
+    expect(document.body.classList.contains('theme-dark')).toBe(false);
+
+    // Simulate restoreAfterPrint removing `is-printing` and restoring old light snapshot
     document.body.classList.remove('is-printing');
+    document.body.classList.add('theme-light');
+    document.body.classList.remove('theme-dark');
+    await vi.waitFor(() => {
+      expect(document.body.classList.contains('theme-dark')).toBe(true);
+      expect(document.body.classList.contains('theme-light')).toBe(false);
+    });
+
+    // Also re-syncs live OS prefers-color-scheme changes arriving during print when theme === 'system'
+    await h.pushSettings({ theme: 'system' });
+    media.setMatches(false);
+    expect(document.body.classList.contains('theme-light')).toBe(true);
+    document.body.classList.add('is-printing');
+    await Promise.resolve();
+    media.setMatches(true);
+    expect(document.body.classList.contains('theme-light')).toBe(true);
+    document.body.classList.remove('is-printing');
+    await vi.waitFor(() => {
+      expect(document.body.classList.contains('theme-dark')).toBe(true);
+      expect(document.body.classList.contains('theme-light')).toBe(false);
+    });
   });
 
   it('applies and resets custom accent color, fonts, font size, and zoom level', async () => {

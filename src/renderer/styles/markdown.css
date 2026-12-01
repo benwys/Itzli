@@ -874,6 +874,12 @@
   font-size: var(--code-size);
 }
 
+.markdown-rendered .math-error .math-error-message {
+  margin-inline-start: var(--size-4-2);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-smaller);
+}
+
 /* Mermaid diagrams (SPEC §5.2.17, §7.3.1) */
 .markdown-rendered .block-language-mermaid,
 .markdown-rendered .mermaid {

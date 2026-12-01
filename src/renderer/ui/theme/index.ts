@@ -25,11 +25,17 @@ function setOrRemoveProperty(style: CSSStyleDeclaration, prop: string, value: st
   }
 }
 
+let activePrintObserver: MutationObserver | null = null;
+
 export function install(ctx: AppContext): void {
+  activePrintObserver?.disconnect();
+  activePrintObserver = null;
+
   const media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   let availableSnippets: SnippetInfo[] = [];
   let snippetsSeq = 0;
   let lastAppliedZoom: number | null = null;
+  let wasPrinting = document.body.classList.contains('is-printing');
 
   const applyThemeClasses = (s: Settings): void => {
     // Do not disturb forced light mode while W3 is preparing a PDF/print frame.
@@ -38,6 +44,20 @@ export function install(ctx: AppContext): void {
     document.body.classList.toggle('theme-dark', dark);
     document.body.classList.toggle('theme-light', !dark);
   };
+
+  // Re-sync scheme as soon as W3 removes `is-printing`, so changes arriving mid-print are never lost (#113).
+  if (typeof MutationObserver === 'function') {
+    activePrintObserver = new MutationObserver(() => {
+      const printing = document.body.classList.contains('is-printing');
+      if (wasPrinting && !printing) {
+        wasPrinting = false;
+        applyThemeClasses(ctx.settings.get());
+      } else {
+        wasPrinting = printing;
+      }
+    });
+    activePrintObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
 
   const applyAccent = (s: Settings): void => {
     const rootStyle = document.documentElement.style;
