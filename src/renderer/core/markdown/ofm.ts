@@ -595,7 +595,7 @@ function inlinePass(state: StateCore): void {
     const parent = tokens[i - 1];
     if (parent?.type !== 'paragraph_open') continue;
     const last = children[children.length - 1];
-    const m = last?.type === 'text' ? BLOCK_ID_RE.exec(last.content) : null;
+    const m = last?.type === 'text' && last.content.includes('^') ? BLOCK_ID_RE.exec(last.content) : null;
     if (!m || !last) continue;
     last.content = last.content.slice(0, m.index);
     while (children.length) {
@@ -682,6 +682,9 @@ function installRenderer(md: Md): void {
     return `<span class="math math-block">${escapeHtml(tokens[idx]!.content)}</span>`;
   };
   r.ofm_comment = () => '';
+  // SPEC §5.2.3: ~~strikethrough~~ → <del> (markdown-it emits <s>)
+  r.s_open = () => '<del>';
+  r.s_close = () => '</del>';
   r.ofm_tag = (tokens, idx) => {
     const name = escapeHtml(tokens[idx]!.content);
     return `<a href="#${name}" class="tag" data-tag="${name}">#${name}</a>`;
@@ -793,11 +796,10 @@ function renderImage(md: Md, t: Token, env: OfmEnv): string {
   const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
   const original = md.normalizeLinkText(src);
   if (/^https?:\/\//i.test(src)) {
-    if (!env.loadRemoteImages) {
-      const u = escapeHtml(src);
-      return `<span class="internal-embed media-embed image-embed is-remote-blocked" data-embed-src="${u}" data-src="${u}">${u}</span>`;
-    }
-    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${sizeAttrs(w, h)}${titleAttr} data-src="${escapeHtml(src)}" loading="lazy">`;
+    // loadRemoteImages = false: same shape as blocked raw-HTML images — no src, URL kept in data-src (W3 shows a placeholder)
+    const srcAttr = env.loadRemoteImages ? `src="${escapeHtml(src)}" ` : '';
+    const cls = env.loadRemoteImages ? '' : ' class="is-remote-blocked"';
+    return `<img ${srcAttr}alt="${escapeHtml(alt)}"${sizeAttrs(w, h)}${titleAttr}${cls} data-src="${escapeHtml(src)}" loading="lazy">`;
   }
   if (/^data:/i.test(src))
     return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${sizeAttrs(w, h)} loading="lazy">`;
@@ -823,7 +825,7 @@ export function createMarkdown(): Md {
   const terminate = { alt: ['paragraph', 'reference', 'blockquote', 'list'] };
   md.block.ruler.at('footnote_def', footnoteDef, { alt: ['paragraph', 'reference'] });
   md.block.ruler.before('table', 'ofm_comment', commentBlock, terminate);
-  md.block.ruler.before('fence', 'ofm_math', mathBlock);
+  md.block.ruler.before('fence', 'ofm_math', mathBlock, terminate);
   md.block.ruler.before('html_block', 'ofm_html', htmlBlock, { alt: ['paragraph', 'reference', 'blockquote'] });
   md.inline.ruler.before('emphasis', 'ofm_comment', commentInline);
   md.inline.ruler.before('emphasis', 'ofm_highlight', highlightTokenize);

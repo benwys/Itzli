@@ -122,6 +122,9 @@ describe('blocks and line mapping (§5.2, §7.3.1)', () => {
 });
 
 describe('inline OFM (§5.2.3, §5.2.15, §5.2.16, §5.2.22)', () => {
+  it('strikethrough renders as <del>', () => {
+    expect(html('~~x~~')).toBe('<p dir="auto"><del>x</del></p>');
+  });
   it('highlights, colored highlights, escapes', () => {
     expect(html('==a== ==🟢b==')).toBe('<p dir="auto"><mark>a</mark> <mark class="highlight-green">b</mark></p>');
     expect(html('\\==no\\== \\#no \\$x\\$')).toBe('<p dir="auto">==no== #no $x$</p>');
@@ -146,6 +149,9 @@ describe('inline OFM (§5.2.3, §5.2.15, §5.2.16, §5.2.22)', () => {
     });
     expect(r.features.math).toBe(true);
     expect(html('`$a$`')).toBe('<p dir="auto"><code>$a$</code></p>');
+    expect(html('> [!note] T\n> $$\n> x\n> $$')).toContain('<div class="math math-block">x</div>');
+    expect(render('text\n$$\nx\n$$').sections.map((x) => x.kind)).toEqual(['p', 'math']);
+    expect(html('$$x$$ inline')).toBe('<p dir="auto"><span class="math math-block">x</span> inline</p>');
   });
 });
 
@@ -204,9 +210,13 @@ describe('links, wikilinks, embeds, images (§5.2.10, §5.2.11)', () => {
       '<p dir="auto"><img src="itzli-asset://local/%2Fdoc%2Fimg%20x.png" alt="a" width="100" height="20" data-src="img x.png" loading="lazy"></p>',
     );
     expect(html('![50](/abs/i.png)')).toContain('src="itzli-asset://local/%2Fabs%2Fi.png" alt="" width="50"');
-    expect(html('![r](https://x.y/i.png)', { loadRemoteImages: false })).toContain(
-      'class="internal-embed media-embed image-embed is-remote-blocked"',
+    expect(html('![r|30](https://x.y/i.png)', { loadRemoteImages: false })).toBe(
+      '<p dir="auto"><img alt="r" width="30" class="is-remote-blocked" data-src="https://x.y/i.png" loading="lazy"></p>',
     );
+    expect(html('<img src="https://x.y/i.png">', { loadRemoteImages: false })).toBe(
+      '<img data-src="https://x.y/i.png" class="is-remote-blocked" loading="lazy">',
+    );
+    expect(html('![r](https://x.y/i.png)')).toContain('<img src="https://x.y/i.png" alt="r"');
   });
   it('embeds: image/audio/video/unsupported, \\| in tables', () => {
     const h = html('![[a.png|300]] ![[s.mp3]] ![[v.webm]] ![[Note#H]] ![[x.pdf]]');
