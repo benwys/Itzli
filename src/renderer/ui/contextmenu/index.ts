@@ -7,6 +7,7 @@ import { assetPathFromUrl, resolveDocPath } from '../../../shared/paths';
 import { formatHotkey } from '../../lib/commands';
 import type { AppContext } from '../../lib/context';
 import type { MenuItem } from '../../lib/ui-types';
+import { getSourceSelectionText, selectAllInSource } from '../source/selection';
 
 const EXTERNAL_SCHEME_RE = /^(https?|mailto):/i;
 
@@ -42,6 +43,9 @@ function getLocalImagePath(img: HTMLImageElement, docDir: string | null): string
 
 export function selectAllInDocument(ctx: AppContext): void {
   const isSource = ctx.view?.getMode() === 'source';
+  if (isSource && selectAllInSource(ctx.layout.sourceContainer)) {
+    return;
+  }
   const target = isSource
     ? (ctx.layout.sourceContainer.querySelector<HTMLElement>('.cm-content') ?? ctx.layout.sourceContainer)
     : (ctx.view?.getReadingRoot() ?? ctx.layout.readingContainer);
@@ -59,7 +63,8 @@ export function buildContextMenuItems(ctx: AppContext, targetNode: EventTarget |
   const target =
     targetNode instanceof Element ? targetNode : targetNode instanceof Node ? targetNode.parentElement : null;
   const items: MenuItem[] = [];
-  const selectedText = document.getSelection()?.toString() ?? '';
+  const sourceSelection = ctx.view?.getMode() === 'source' ? getSourceSelectionText(ctx.layout.sourceContainer) : '';
+  const selectedText = sourceSelection || (document.getSelection()?.toString() ?? '');
 
   if (selectedText.length > 0) {
     items.push({

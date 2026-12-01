@@ -150,4 +150,58 @@ describe('Outline sidebar (ui/outline)', () => {
     expect(input.value).toBe('');
     expect(document.querySelector('[data-heading-id="gamma"]')).not.toBeNull();
   });
+
+  it('uses roving tabindex with role="treeitem" on .tree-item-self and preserves DOM/focus across unrelated settings changes', async () => {
+    const doc = makeDoc();
+    const { ctx, viewMock } = createTestContext({ doc, locale: 'en-US' });
+    installShell(ctx);
+    ctx.view = viewMock;
+    installOutline(ctx);
+
+    const headings: HeadingInfo[] = [
+      { level: 1, text: 'Alpha', id: 'alpha', line: 0 },
+      { level: 2, text: 'Beta', id: 'beta', line: 4 },
+      { level: 1, text: 'Gamma', id: 'gamma', line: 10 },
+    ];
+    ctx.events.emit('view:rendered', { result: makeResult(headings), reason: 'load' });
+
+    const alpha = document.querySelector<HTMLElement>('[data-heading-id="alpha"]')!;
+    const beta = document.querySelector<HTMLElement>('[data-heading-id="beta"]')!;
+    const gamma = document.querySelector<HTMLElement>('[data-heading-id="gamma"]')!;
+    const treeEl = document.querySelector<HTMLElement>('.outline-tree')!;
+
+    // role="treeitem" and aria-expanded are on focused .tree-item-self, not wrapper .tree-item
+    expect(alpha.getAttribute('role')).toBe('treeitem');
+    expect(alpha.getAttribute('aria-expanded')).toBe('true');
+    expect(alpha.closest('.tree-item')?.getAttribute('role')).toBe('none');
+
+    // Roving tabindex: only one heading has tabindex="0"
+    expect([...treeEl.querySelectorAll('[tabindex="0"]')]).toEqual([alpha]);
+    expect(beta.getAttribute('tabindex')).toBe('-1');
+    expect(gamma.getAttribute('tabindex')).toBe('-1');
+
+    // Navigating updates roving tabindex
+    alpha.focus();
+    alpha.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(beta);
+    expect([...treeEl.querySelectorAll('[tabindex="0"]')]).toEqual([beta]);
+
+    // Unrelated settings changes (fontSize, theme, outline width) do NOT rebuild tree or drop focus/scroll
+    treeEl.scrollTop = 120;
+    await ctx.settings.update({ fontSize: 18, theme: 'dark', outline: { width: 320 } });
+    expect(document.querySelector('[data-heading-id="beta"]')).toBe(beta);
+    expect(document.activeElement).toBe(beta);
+    expect(treeEl.scrollTop).toBe(120);
+
+    // Language change updates localized labels in place without rebuilding nodes
+    await ctx.settings.update({ language: 'pl' });
+    expect(document.querySelector('[data-heading-id="beta"]')).toBe(beta);
+    expect(document.querySelector('.outline-title')?.textContent).toBe('Konspekt');
+    expect(alpha.querySelector('.collapse-icon')?.getAttribute('aria-label')).toBe('Zwiń lub rozwiń sekcję');
+
+    // Collapsing Alpha while Beta had tabindex="0" moves tabindex="0" onto a visible node
+    alpha.querySelector<HTMLElement>('.collapse-icon')?.click();
+    expect(alpha.getAttribute('aria-expanded')).toBe('false');
+    expect([...treeEl.querySelectorAll('[tabindex="0"]')]).toEqual([alpha]);
+  });
 });

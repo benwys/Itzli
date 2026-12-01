@@ -5,6 +5,7 @@
 import { countWords } from '../../core/markdown';
 import type { AppContext } from '../../lib/context';
 import { el } from '../../lib/dom';
+import { getSourceSelectionText } from '../source/selection';
 
 export interface WordStats {
   words: number;
@@ -53,6 +54,16 @@ export function install(ctx: AppContext): void {
 
   document.addEventListener('selectionchange', () => {
     if (!statusBar.isConnected) return;
+    if (ctx.view?.getMode() === 'source') {
+      const sourceText = getSourceSelectionText(ctx.layout.sourceContainer);
+      if (sourceText) {
+        if (sourceText !== selectionText) {
+          selectionText = sourceText;
+          render();
+        }
+        return;
+      }
+    }
     const sel = document.getSelection();
     if (!sel || sel.isCollapsed || !isNodeInDocumentView(sel.anchorNode)) {
       if (selectionText) {

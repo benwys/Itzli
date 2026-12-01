@@ -43,6 +43,8 @@
   flex: 1;
   min-width: 0;
   padding-bottom: var(--size-4-16);
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .markdown-source-view.mod-cm6 .cm-gutters {

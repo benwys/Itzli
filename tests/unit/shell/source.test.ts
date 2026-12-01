@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import sourceCss from '../../../src/renderer/styles/modules/source.css?raw';
+import { install as installContextMenu, selectAllInDocument } from '../../../src/renderer/ui/contextmenu';
 import { install as installShell } from '../../../src/renderer/ui/shell';
 import { createSourceView, install as installSourceView } from '../../../src/renderer/ui/source';
 import { SourceSearchController } from '../../../src/renderer/ui/search/source-search';
@@ -167,6 +169,80 @@ describe('CodeMirror 6 read-only source view (ui/source)', () => {
     // Switch back to reading mode (A-08 round-trip) and clean up CM6 view
     ctx.view.setMode('reading');
     expect(ctx.layout.leafContent.dataset['mode']).toBe('preview');
+    const cleanup = createSourceView(ctx);
+    ctx.view.registerSourceView(cleanup);
+    cleanup.destroy();
+  });
+
+  it('selects and copies the entire CodeMirror document in source mode via Select all and context menu', async () => {
+    const lines = Array.from({ length: 120 }, (_, i) => `Line ${i + 1} content`).join('\n');
+    const doc = makeDoc({ content: lines });
+    const { ctx, mock } = createTestContext({ doc, settings: { defaultView: 'source' } });
+    installShell(ctx);
+    installView(ctx);
+    installSourceView(ctx);
+    installContextMenu(ctx);
+    ctx.start();
+
+    await waitForEditor(ctx.layout.sourceContainer);
+
+    // Select all in source mode selects the full CM6 document even if DOM selection is cleared/truncated
+    selectAllInDocument(ctx);
+    document.getSelection()?.removeAllRanges();
+
+    // Right-clicking (button=2 mousedown + contextmenu) preserves full CM6 selection and Copy writes full doc
+    const cmContent = ctx.layout.sourceContainer.querySelector<HTMLElement>('.cm-content')!;
+    cmContent.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 2 }));
+    cmContent.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 20 }),
+    );
+
+    const copyItem = document.querySelector<HTMLElement>('[data-menu-item-id="context:copy"]');
+    expect(copyItem).not.toBeNull();
+    copyItem?.click();
+    expect(mock.api.clipboardWriteText).toHaveBeenCalledWith(lines);
+
+    // Native copy event writes full document text to clipboardData
+    const setData = vi.fn();
+    const copyEvt = new Event('copy', { bubbles: true, cancelable: true });
+    Object.defineProperty(copyEvt, 'clipboardData', { value: { setData } });
+    document.dispatchEvent(copyEvt);
+    expect(copyEvt.defaultPrevented).toBe(true);
+    expect(setData).toHaveBeenCalledWith('text/plain', lines);
+
+    // Left click clears full-doc selection
+    cmContent.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+    cmContent.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 20 }),
+    );
+    expect(document.querySelector('[data-menu-item-id="context:copy"]')).toBeNull();
+
+    // Clean up
+    ctx.view.setMode('reading');
+    const cleanup = createSourceView(ctx);
+    ctx.view.registerSourceView(cleanup);
+    cleanup.destroy();
+  });
+
+  it('enables text selection on .cm-content even when body sets user-select: none (#92)', async () => {
+    const styleEl = document.createElement('style');
+    styleEl.textContent = `body { user-select: none; }\n${sourceCss}`;
+    document.head.append(styleEl);
+
+    const doc = makeDoc({ content: '# Selectable\n\nSome text here.\n' });
+    const { ctx } = createTestContext({ doc, settings: { defaultView: 'source' } });
+    installShell(ctx);
+    installView(ctx);
+    installSourceView(ctx);
+    ctx.start();
+
+    await waitForEditor(ctx.layout.sourceContainer);
+    const cmContent = ctx.layout.sourceContainer.querySelector<HTMLElement>('.cm-content')!;
+    expect(window.getComputedStyle(document.body).userSelect).toBe('none');
+    expect(window.getComputedStyle(cmContent).userSelect).toBe('text');
+
+    styleEl.remove();
+    ctx.view.setMode('reading');
     const cleanup = createSourceView(ctx);
     ctx.view.registerSourceView(cleanup);
     cleanup.destroy();

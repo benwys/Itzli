@@ -10,6 +10,7 @@ import type * as CmView from '@codemirror/view';
 import type * as LezerHighlight from '@lezer/highlight';
 import type { AppContext, SourceViewApi } from '../../lib/context';
 import { el } from '../../lib/dom';
+import { registerSourceSelection, unregisterSourceSelection, type SourceSelectionBridge } from './selection';
 
 interface CmBundle {
   stateMod: typeof CmState;
@@ -131,6 +132,8 @@ function createBaseTheme(cm: CmBundle): CmState.Extension {
       caretColor: 'transparent',
       padding: '0',
       minHeight: '100%',
+      userSelect: 'text',
+      WebkitUserSelect: 'text',
     },
     '.cm-line': {
       padding: '0',
@@ -165,6 +168,7 @@ export function createSourceView(ctx: AppContext): ManagedSourceView {
   let destroyed = false;
 
   let content = '';
+  let fullDocSelected = false;
   let pendingScrollLine: number | null = null;
   let scrollLockedLine: number | null = null;
   let programmaticScroll = false;
@@ -300,19 +304,81 @@ export function createSourceView(ctx: AppContext): ManagedSourceView {
     return initPromise;
   };
 
-  const selectAllSource = (): void => {
-    const target = rootEl?.querySelector<HTMLElement>('.cm-content') ?? rootEl;
-    const sel = document.getSelection();
-    if (!target || !sel) return;
-    const range = document.createRange();
-    range.selectNodeContents(target);
-    sel.removeAllRanges();
-    sel.addRange(range);
-    ctx.events.emit('selection:changed', { text: sel.toString() });
+  const getSelectedText = (): string => {
+    if (fullDocSelected) {
+      return editorView ? editorView.state.doc.toString() : content;
+    }
+    if (editorView) {
+      const main = editorView.state.selection.main;
+      if (!main.empty) return editorView.state.sliceDoc(main.from, main.to);
+    }
+    return '';
   };
 
+  const clearFullSelection = (): void => {
+    if (!fullDocSelected) return;
+    fullDocSelected = false;
+    if (editorView && !editorView.state.selection.main.empty) {
+      editorView.dispatch({ selection: { anchor: 0 } });
+    }
+  };
+
+  const selectAllSource = (): boolean => {
+    if (!rootEl) return false;
+    fullDocSelected = true;
+
+    const visualTarget = rootEl.querySelector<HTMLElement>('.cm-content') ?? rootEl;
+    const sel = document.getSelection();
+    if (sel) {
+      const range = document.createRange();
+      range.selectNodeContents(visualTarget);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    if (editorView) {
+      editorView.dispatch({ selection: { anchor: 0, head: editorView.state.doc.length } });
+      ctx.events.emit('selection:changed', { text: editorView.state.doc.toString() });
+    } else {
+      ctx.events.emit('selection:changed', { text: content });
+    }
+    return true;
+  };
+
+  const selectionBridge: SourceSelectionBridge = {
+    selectAll: selectAllSource,
+    getSelectedText,
+  };
+
+  const onDocumentCopy = (e: ClipboardEvent): void => {
+    if (destroyed || !rootEl?.isConnected || !isSourceActive()) return;
+    const cmText = getSelectedText();
+    if (!cmText) return;
+    const domText = document.getSelection()?.toString() ?? '';
+    const active = document.activeElement;
+    const insideSource = Boolean(
+      fullDocSelected ||
+      (active && rootEl.contains(active)) ||
+      (document.getSelection()?.anchorNode && rootEl.contains(document.getSelection()!.anchorNode)),
+    );
+    if (!insideSource) return;
+    if (!fullDocSelected && cmText.length <= domText.length) return;
+    e.preventDefault();
+    if (e.clipboardData) {
+      e.clipboardData.setData('text/plain', cmText);
+    } else {
+      void ctx.api.clipboardWriteText(cmText);
+    }
+  };
+
+  const offDocLoaded = ctx.events.on('doc:loaded', () => {
+    fullDocSelected = false;
+  });
+
   const offModeChanged = ctx.events.on('view:modeChanged', ({ mode }) => {
-    if (destroyed || mode !== 'source') return;
+    if (destroyed) return;
+    fullDocSelected = false;
+    if (mode !== 'source') return;
     if (editorView) {
       if (pendingScrollLine !== null) {
         applyScrollToEditor(pendingScrollLine);
@@ -344,11 +410,21 @@ export function createSourceView(ctx: AppContext): ManagedSourceView {
         parent: container,
       });
       syncRootClasses();
+      registerSourceSelection(container, selectionBridge);
+      document.addEventListener('copy', onDocumentCopy);
+
+      rootEl.addEventListener('mousedown', (e) => {
+        if (e.button === 0) clearFullSelection();
+      });
 
       rootEl.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') {
           e.preventDefault();
           selectAllSource();
+        } else if (e.key === 'Escape' && fullDocSelected) {
+          clearFullSelection();
+          document.getSelection()?.removeAllRanges();
+          ctx.events.emit('selection:changed', { text: '' });
         }
       });
 
@@ -359,6 +435,7 @@ export function createSourceView(ctx: AppContext): ManagedSourceView {
 
     setContent(text: string): void {
       content = text;
+      fullDocSelected = false;
       if (editorView && editorView.state.doc.toString() !== text) {
         editorView.dispatch({
           changes: { from: 0, to: editorView.state.doc.length, insert: text },
@@ -406,10 +483,16 @@ export function createSourceView(ctx: AppContext): ManagedSourceView {
     destroy(): void {
       if (destroyed) return;
       destroyed = true;
+      fullDocSelected = false;
       if (programmaticTimer !== null) {
         clearTimeout(programmaticTimer);
         programmaticTimer = null;
       }
+      if (hostContainer) {
+        unregisterSourceSelection(hostContainer, selectionBridge);
+      }
+      document.removeEventListener('copy', onDocumentCopy);
+      offDocLoaded();
       offModeChanged();
       offSettingsChanged();
       editorView?.destroy();

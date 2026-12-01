@@ -99,6 +99,8 @@ export function install(ctx: AppContext): void {
   let currentDocPath: string | null = ctx.doc.current()?.path ?? null;
   let headings: HeadingInfo[] = ctx.view?.getRenderResult()?.headings ?? [];
   let activeId: string | null = null;
+  let focusedId: string | null = null;
+  let lastLang = ctx.i18n.lang;
   let filterOpen = false;
   let filterQuery = '';
   const collapsedIds = new Set<string>();
@@ -151,13 +153,38 @@ export function install(ctx: AppContext): void {
     return all.filter((node) => !node.closest('.tree-item.is-collapsed > .tree-item-children'));
   };
 
-  const toggleNodeCollapsed = (id: string, itemEl: HTMLElement, force?: boolean): void => {
+  const syncRovingTabindex = (): void => {
+    const visible = getVisibleSelfEls();
+    let tabbable: HTMLElement | null = null;
+    if (focusedId) {
+      const candidate = itemById.get(focusedId)?.selfEl ?? null;
+      if (candidate && visible.includes(candidate)) tabbable = candidate;
+    }
+    if (!tabbable && activeId) {
+      const candidate = itemById.get(activeId)?.selfEl ?? null;
+      if (candidate && visible.includes(candidate)) tabbable = candidate;
+    }
+    tabbable ??= visible[0] ?? null;
+
+    for (const entry of itemById.values()) {
+      entry.selfEl.setAttribute('tabindex', entry.selfEl === tabbable ? '0' : '-1');
+    }
+  };
+
+  const focusSelf = (target: HTMLElement): void => {
+    focusedId = target.dataset['headingId'] ?? null;
+    syncRovingTabindex();
+    target.focus();
+  };
+
+  const toggleNodeCollapsed = (id: string, itemEl: HTMLElement, selfEl: HTMLElement, force?: boolean): void => {
     const next = force ?? !collapsedIds.has(id);
     if (next) collapsedIds.add(id);
     else collapsedIds.delete(id);
     itemEl.classList.toggle('is-collapsed', next);
-    itemEl.setAttribute('aria-expanded', String(!next));
+    selfEl.setAttribute('aria-expanded', String(!next));
     syncToggleAllButton();
+    syncRovingTabindex();
   };
 
   const renderNodes = (nodes: OutlineNode[], parent: HTMLElement, filtering: boolean): void => {
@@ -167,17 +194,17 @@ export function install(ctx: AppContext): void {
 
       const itemEl = el('div', {
         cls: ['tree-item', isCollapsed ? 'is-collapsed' : ''],
-        attr: {
-          role: 'treeitem',
-          'aria-expanded': hasChildren ? String(!isCollapsed) : null,
-        },
+        attr: { role: 'none' },
         parent,
       });
 
       const selfEl = el('div', {
         cls: ['tree-item-self', 'is-clickable', hasChildren ? 'mod-collapsible' : ''],
         attr: {
-          tabindex: '0',
+          role: 'treeitem',
+          tabindex: '-1',
+          'aria-level': node.heading.level,
+          'aria-expanded': hasChildren ? String(!isCollapsed) : null,
           'data-heading-id': node.heading.id,
           'data-heading-level': node.heading.level,
         },
@@ -197,16 +224,24 @@ export function install(ctx: AppContext): void {
         iconEl.addEventListener('click', (e) => {
           e.stopPropagation();
           if (filtering) return;
-          toggleNodeCollapsed(node.heading.id, itemEl);
+          toggleNodeCollapsed(node.heading.id, itemEl, selfEl);
         });
       }
 
       el('div', { cls: 'tree-item-inner', text: node.heading.text, parent: selfEl });
 
       const jump = (): void => {
+        focusedId = node.heading.id;
+        syncRovingTabindex();
         ctx.view?.scrollToHeading(node.heading.id, { flash: true });
       };
 
+      selfEl.addEventListener('focus', () => {
+        if (focusedId !== node.heading.id) {
+          focusedId = node.heading.id;
+          syncRovingTabindex();
+        }
+      });
       selfEl.addEventListener('click', jump);
       selfEl.addEventListener('keydown', (e) => {
         const visible = getVisibleSelfEls();
@@ -220,52 +255,52 @@ export function install(ctx: AppContext): void {
           case 'ArrowDown':
             if (idx >= 0 && idx + 1 < visible.length) {
               e.preventDefault();
-              visible[idx + 1].focus();
+              focusSelf(visible[idx + 1]);
             }
             break;
           case 'ArrowUp':
             if (idx > 0) {
               e.preventDefault();
-              visible[idx - 1].focus();
+              focusSelf(visible[idx - 1]);
             }
             break;
           case 'ArrowRight':
             if (hasChildren && !filtering && collapsedIds.has(node.heading.id)) {
               e.preventDefault();
-              toggleNodeCollapsed(node.heading.id, itemEl, false);
+              toggleNodeCollapsed(node.heading.id, itemEl, selfEl, false);
             } else if (hasChildren) {
               const firstChild = itemEl.querySelector<HTMLElement>(
                 ':scope > .tree-item-children > .tree-item > .tree-item-self',
               );
               if (firstChild) {
                 e.preventDefault();
-                firstChild.focus();
+                focusSelf(firstChild);
               }
             }
             break;
           case 'ArrowLeft':
             if (hasChildren && !filtering && !collapsedIds.has(node.heading.id)) {
               e.preventDefault();
-              toggleNodeCollapsed(node.heading.id, itemEl, true);
+              toggleNodeCollapsed(node.heading.id, itemEl, selfEl, true);
             } else {
               const parentItem = itemEl.parentElement?.closest<HTMLElement>('.tree-item');
               const parentSelf = parentItem?.querySelector<HTMLElement>(':scope > .tree-item-self');
               if (parentSelf) {
                 e.preventDefault();
-                parentSelf.focus();
+                focusSelf(parentSelf);
               }
             }
             break;
           case 'Home':
             if (visible.length > 0) {
               e.preventDefault();
-              visible[0].focus();
+              focusSelf(visible[0]);
             }
             break;
           case 'End':
             if (visible.length > 0) {
               e.preventDefault();
-              visible[visible.length - 1].focus();
+              focusSelf(visible[visible.length - 1]);
             }
             break;
         }
@@ -301,6 +336,7 @@ export function install(ctx: AppContext): void {
     } else {
       renderNodes(visibleTree, treeEl, filtering);
       applyActiveState(false);
+      syncRovingTabindex();
     }
 
     syncToggleAllButton();
@@ -369,6 +405,7 @@ export function install(ctx: AppContext): void {
       currentDocPath = doc.path;
       collapsedIds.clear();
       activeId = null;
+      focusedId = null;
       if (filterQuery) {
         filterQuery = '';
         filterInput.value = '';
@@ -386,17 +423,34 @@ export function install(ctx: AppContext): void {
     if (activeId && !validIds.has(activeId)) {
       activeId = null;
     }
+    if (focusedId && !validIds.has(focusedId)) {
+      focusedId = null;
+    }
     renderTree();
   });
 
   ctx.events.on('view:activeHeading', ({ id }) => {
     activeId = id;
     applyActiveState(true);
+    if (!focusedId || !itemById.has(focusedId)) {
+      syncRovingTabindex();
+    }
   });
 
   ctx.events.on('settings:changed', () => {
     syncLabels();
-    renderTree();
+    if (ctx.i18n.lang !== lastLang) {
+      lastLang = ctx.i18n.lang;
+      const emptyEl = treeEl.querySelector<HTMLElement>('.outline-empty');
+      if (emptyEl) {
+        emptyEl.textContent =
+          headings.length === 0 ? ctx.i18n.t('shell.outline.empty') : ctx.i18n.t('shell.outline.noMatches');
+      }
+      const toggleSectionLabel = ctx.i18n.t('shell.outline.toggleSection');
+      treeEl.querySelectorAll<HTMLElement>('.tree-item-icon.collapse-icon').forEach((icon) => {
+        icon.setAttribute('aria-label', toggleSectionLabel);
+      });
+    }
   });
 
   syncLabels();
