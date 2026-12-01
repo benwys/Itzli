@@ -1,1 +1,123 @@
-/* Module layout (owner: module owner, see PLAN.md). Use only W4 tokens (var(--…)); no hard-coded colors. */
+/* Find in document bar & match highlights (SPEC §5.7, §7.3.3). Owner: W6 / agy-c. */
+
+.document-search-container {
+  position: relative;
+  z-index: var(--layer-cover);
+  display: flex;
+  justify-content: center;
+  padding: var(--size-4-2) var(--size-4-4);
+  background-color: var(--background-primary);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.document-search-container[hidden] {
+  display: none;
+}
+
+.document-search {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  width: 100%;
+  max-width: var(--file-line-width);
+}
+
+.document-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--size-4-8);
+  padding: 0 var(--size-4-2);
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+  background-color: var(--background-primary-alt);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  outline: none;
+}
+
+.document-search-input:focus {
+  border-color: var(--interactive-accent);
+}
+
+.document-search-input.is-empty-match {
+  border-color: var(--text-error);
+}
+
+.document-search-count {
+  flex: 0 0 auto;
+  min-width: 4.5em;
+  text-align: right;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.document-search-count.mod-no-matches {
+  color: var(--text-error);
+}
+
+.document-search-buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  flex: 0 0 auto;
+}
+
+.document-search-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-4-6);
+  height: var(--size-4-6);
+  padding: 0;
+  color: var(--text-muted);
+  background: transparent;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.document-search-button .svg-icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.document-search-button:hover:not(:disabled) {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
+}
+
+.document-search-button:focus-visible {
+  outline: var(--border-width) solid var(--interactive-accent);
+  outline-offset: var(--size-2-1);
+}
+
+.document-search-button:disabled {
+  color: var(--text-faint);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.document-search-button.is-active {
+  color: var(--text-accent);
+  background-color: color-mix(in oklch, var(--interactive-accent) 14%, transparent);
+  border-color: color-mix(in oklch, var(--interactive-accent) 35%, transparent);
+}
+
+::highlight(search-match) {
+  background-color: var(--text-highlight-bg);
+}
+
+::highlight(search-match-current) {
+  background-color: color-mix(in oklch, var(--color-orange) 55%, transparent);
+}
+
+.cm-editor .cm-searchMatch {
+  background-color: var(--text-highlight-bg);
+  border-radius: var(--size-2-1);
+}
+
+.cm-editor .cm-searchMatch.cm-searchMatch-selected {
+  background-color: color-mix(in oklch, var(--color-orange) 55%, transparent);
+}

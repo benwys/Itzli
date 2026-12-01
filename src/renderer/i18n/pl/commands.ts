@@ -1,4 +1,64 @@
-/** i18n namespace "commands" (pl). Keys: "commands.<feature>.<name>". Owner: see PLAN.md (i18n). */
-const messages: Record<string, string> = {};
+/** i18n namespace "commands" (pl). Keys: "commands.<feature>.<name>". Owner: W6 / agy-c. */
+const messages: Record<string, string> = {
+  'commands.cmd.openFile': 'Otwórz plik…',
+  'commands.cmd.recentFiles': 'Ostatnie pliki…',
+  'commands.cmd.newWindow': 'Nowe okno',
+  'commands.cmd.closeWindow': 'Zamknij okno',
+  'commands.cmd.quit': 'Zakończ',
+  'commands.cmd.toggleMode': 'Przełącz widok czytania / źródła',
+  'commands.cmd.find': 'Znajdź w dokumencie',
+  'commands.cmd.commandPalette': 'Paleta poleceń',
+  'commands.cmd.settings': 'Ustawienia',
+  'commands.cmd.zoomIn': 'Powiększ',
+  'commands.cmd.zoomOut': 'Pomniejsz',
+  'commands.cmd.zoomReset': 'Rzeczywisty rozmiar',
+  'commands.cmd.fontIncrease': 'Zwiększ rozmiar czcionki',
+  'commands.cmd.fontDecrease': 'Zmniejsz rozmiar czcionki',
+  'commands.cmd.fontReset': 'Resetuj rozmiar czcionki',
+  'commands.cmd.reload': 'Wczytaj plik ponownie',
+  'commands.cmd.toggleFullscreen': 'Pełny ekran',
+  'commands.cmd.toggleDevTools': 'Narzędzia deweloperskie',
+  'commands.cmd.exportPdf': 'Eksportuj do PDF…',
+  'commands.cmd.print': 'Drukuj…',
+  'commands.cmd.foldAll': 'Zwiń wszystko',
+  'commands.cmd.unfoldAll': 'Rozwiń wszystko',
+  'commands.cmd.toggleOutline': 'Pokaż/ukryj konspekt',
+  'commands.cmd.toggleTheme': 'Przełącz motyw jasny/ciemny',
+  'commands.cmd.toggleReadableWidth': 'Przełącz czytelną długość linii',
+  'commands.cmd.toggleStrictLineBreaks': 'Przełącz ścisłe łamanie linii',
+  'commands.cmd.showInFolder': 'Pokaż w menedżerze plików',
+  'commands.cmd.copyPath': 'Kopiuj ścieżkę pliku',
+  'commands.cmd.openSnippetsFolder': 'Otwórz folder fragmentów CSS',
+  'commands.cmd.reloadSnippets': 'Przeładuj fragmenty CSS',
+  'commands.cmd.about': 'O programie',
+
+  'commands.notice.pathCopied': 'Skopiowano ścieżkę pliku',
+  'commands.notice.snippetsReloaded.one': 'Przeładowano {count} fragment CSS',
+  'commands.notice.snippetsReloaded.few': 'Przeładowano {count} fragmenty CSS',
+  'commands.notice.snippetsReloaded.many': 'Przeładowano {count} fragmentów CSS',
+  'commands.notice.snippetsReloaded.other': 'Przeładowano {count} fragmentów CSS',
+  'commands.notice.fileMissing': 'Nie znaleziono pliku',
+
+  'commands.prompt.navigate': 'nawigacja',
+  'commands.prompt.execute': 'wykonaj',
+  'commands.prompt.dismiss': 'zamknij',
+
+  'commands.palette.placeholder': 'Wpisz polecenie…',
+  'commands.palette.empty': 'Brak pasujących poleceń',
+
+  'commands.switcher.placeholder': 'Otwórz ostatni plik…',
+  'commands.switcher.noRecent': 'Brak ostatnich plików',
+  'commands.switcher.noMatches': 'Brak pasujących plików',
+  'commands.switcher.missing': 'Brak pliku',
+  'commands.switcher.open': 'otwórz',
+  'commands.switcher.openNewWindow': 'otwórz w nowym oknie',
+
+  'commands.search.placeholder': 'Znajdź…',
+  'commands.search.noMatches': 'Brak wyników',
+  'commands.search.caseSensitive': 'Rozróżniaj wielkość liter',
+  'commands.search.previous': 'Poprzedni wynik (Shift+Enter)',
+  'commands.search.next': 'Następny wynik (Enter)',
+  'commands.search.close': 'Zamknij (Esc)',
+};
 
 export default messages;

@@ -1,1 +1,14 @@
-/* Module layout (owner: module owner, see PLAN.md). Use only W4 tokens (var(--…)); no hard-coded colors. */
+/* Recent files quick switcher layout refinements (SPEC §5.1 F-06, §7.3.3). Owner: W6 / agy-c. */
+
+.prompt.mod-recent-switcher .suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-3);
+}
+
+.prompt.mod-recent-switcher .suggestion-item.is-disabled {
+  color: var(--text-faint);
+  opacity: 0.65;
+  cursor: not-allowed;
+}

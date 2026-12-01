@@ -1,4 +1,62 @@
-/** i18n namespace "commands" (en). Keys: "commands.<feature>.<name>". Owner: see PLAN.md (i18n). */
-const messages: Record<string, string> = {};
+/** i18n namespace "commands" (en). Keys: "commands.<feature>.<name>". Owner: W6 / agy-c. */
+const messages: Record<string, string> = {
+  'commands.cmd.openFile': 'Open file…',
+  'commands.cmd.recentFiles': 'Recent files…',
+  'commands.cmd.newWindow': 'New window',
+  'commands.cmd.closeWindow': 'Close window',
+  'commands.cmd.quit': 'Quit',
+  'commands.cmd.toggleMode': 'Toggle reading / source view',
+  'commands.cmd.find': 'Find in document',
+  'commands.cmd.commandPalette': 'Command palette',
+  'commands.cmd.settings': 'Settings',
+  'commands.cmd.zoomIn': 'Zoom in',
+  'commands.cmd.zoomOut': 'Zoom out',
+  'commands.cmd.zoomReset': 'Actual size',
+  'commands.cmd.fontIncrease': 'Increase font size',
+  'commands.cmd.fontDecrease': 'Decrease font size',
+  'commands.cmd.fontReset': 'Reset font size',
+  'commands.cmd.reload': 'Reload file',
+  'commands.cmd.toggleFullscreen': 'Toggle fullscreen',
+  'commands.cmd.toggleDevTools': 'Toggle developer tools',
+  'commands.cmd.exportPdf': 'Export to PDF…',
+  'commands.cmd.print': 'Print…',
+  'commands.cmd.foldAll': 'Fold all',
+  'commands.cmd.unfoldAll': 'Unfold all',
+  'commands.cmd.toggleOutline': 'Toggle outline',
+  'commands.cmd.toggleTheme': 'Toggle light / dark theme',
+  'commands.cmd.toggleReadableWidth': 'Toggle readable line length',
+  'commands.cmd.toggleStrictLineBreaks': 'Toggle strict line breaks',
+  'commands.cmd.showInFolder': 'Show in file manager',
+  'commands.cmd.copyPath': 'Copy file path',
+  'commands.cmd.openSnippetsFolder': 'Open CSS snippets folder',
+  'commands.cmd.reloadSnippets': 'Reload CSS snippets',
+  'commands.cmd.about': 'About Itzli',
+
+  'commands.notice.pathCopied': 'File path copied to clipboard',
+  'commands.notice.snippetsReloaded.one': 'Reloaded {count} CSS snippet',
+  'commands.notice.snippetsReloaded.other': 'Reloaded {count} CSS snippets',
+  'commands.notice.fileMissing': 'File not found',
+
+  'commands.prompt.navigate': 'to navigate',
+  'commands.prompt.execute': 'to run',
+  'commands.prompt.dismiss': 'to dismiss',
+
+  'commands.palette.placeholder': 'Type a command…',
+  'commands.palette.empty': 'No matching commands',
+
+  'commands.switcher.placeholder': 'Open recent file…',
+  'commands.switcher.noRecent': 'No recent files',
+  'commands.switcher.noMatches': 'No matching files',
+  'commands.switcher.missing': 'Missing',
+  'commands.switcher.open': 'to open',
+  'commands.switcher.openNewWindow': 'to open in new window',
+
+  'commands.search.placeholder': 'Find…',
+  'commands.search.noMatches': 'No matches',
+  'commands.search.caseSensitive': 'Match case',
+  'commands.search.previous': 'Previous match (Shift+Enter)',
+  'commands.search.next': 'Next match (Enter)',
+  'commands.search.close': 'Close (Esc)',
+};
 
 export default messages;
