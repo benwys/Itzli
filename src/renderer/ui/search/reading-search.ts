@@ -12,8 +12,6 @@ export interface TextSegment {
 export interface ReadingTextIndex {
   text: string;
   segments: TextSegment[];
-  lowerText?: string;
-  lowerToOrig?: number[];
 }
 
 export interface ReadingMatch {
@@ -174,31 +172,25 @@ export function buildReadingTextIndex(root: HTMLElement, opts: ReadingIndexOptio
   };
 }
 
-function ensureLowerIndex(index: ReadingTextIndex): { lowerText: string; lowerToOrig: number[] } {
-  if (index.lowerText !== undefined && index.lowerToOrig !== undefined) {
-    return { lowerText: index.lowerText, lowerToOrig: index.lowerToOrig };
+function escapeRegExp(literal: string): string {
+  return literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildCaseInsensitiveRegex(query: string): RegExp {
+  const pattern = escapeRegExp(query);
+  try {
+    return new RegExp(pattern, 'giu');
+  } catch {
+    return new RegExp(pattern, 'gi');
   }
-  const { text } = index;
-  const chunks: string[] = [];
-  const lowerToOrig: number[] = [];
-  for (let i = 0; i < text.length; i++) {
-    const low = text[i].toLowerCase();
-    chunks.push(low);
-    for (let k = 0; k < low.length; k++) lowerToOrig.push(i);
-  }
-  lowerToOrig.push(text.length);
-  const lowerText = chunks.join('');
-  index.lowerText = lowerText;
-  index.lowerToOrig = lowerToOrig;
-  return { lowerText, lowerToOrig };
 }
 
 export function findReadingMatches(index: ReadingTextIndex, query: string, caseSensitive: boolean): ReadingMatch[] {
   if (!query || index.text.length === 0) return [];
 
   const matches: ReadingMatch[] = [];
+  const { text } = index;
   if (caseSensitive) {
-    const { text } = index;
     const qLen = query.length;
     let pos = 0;
     while (pos <= text.length - qLen) {
@@ -210,18 +202,11 @@ export function findReadingMatches(index: ReadingTextIndex, query: string, caseS
     return matches;
   }
 
-  const qLow = query.toLowerCase();
-  if (!qLow) return [];
-  const { lowerText, lowerToOrig } = ensureLowerIndex(index);
-  const qLen = qLow.length;
-  let pos = 0;
-  while (pos <= lowerText.length - qLen) {
-    const found = lowerText.indexOf(qLow, pos);
-    if (found === -1) break;
-    const origStart = lowerToOrig[found];
-    const origEnd = Math.max(origStart + 1, lowerToOrig[found + qLen]);
-    matches.push({ start: origStart, end: origEnd });
-    pos = found + qLen;
+  const re = buildCaseInsensitiveRegex(query);
+  for (const m of text.matchAll(re)) {
+    const matchText = m[0];
+    if (!matchText || m.index === undefined) continue;
+    matches.push({ start: m.index, end: m.index + matchText.length });
   }
   return matches;
 }

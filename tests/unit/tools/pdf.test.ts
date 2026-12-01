@@ -147,6 +147,38 @@ describe('ui/pdf', () => {
     expect(notices[0]?.message).toContain('Disk full');
   });
 
+  it('catches updateSettings and pickPdfPath rejections, emits error notice, and re-enables export button', async () => {
+    const { ctx, api } = createMockContext();
+    vi.mocked(api.pickPdfPath).mockRejectedValueOnce(new Error('Expected a .pdf file path'));
+    installPdf(ctx);
+
+    const notices: NoticeOptions[] = [];
+    ctx.events.on('notice', (n) => notices.push(n));
+
+    ctx.commands.run(COMMAND_IDS.exportPdf);
+    await vi.waitFor(() => expect(document.querySelector('.modal.mod-pdf-export')).not.toBeNull());
+
+    const form = document.querySelector('.pdf-export-form') as HTMLFormElement;
+    const exportBtn = document.querySelector('.pdf-export-button') as HTMLButtonElement;
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+
+    await vi.waitFor(() => expect(notices.length).toBe(1));
+    expect(notices[0].kind).toBe('error');
+    expect(notices[0].message).toContain('Expected a .pdf file path');
+    await vi.waitFor(() => expect(exportBtn.disabled).toBe(false));
+    expect(ctx.view.restoreAfterPrint).not.toHaveBeenCalled();
+
+    // Rejection during updateSettings is also caught and restores button state.
+    vi.mocked(api.updateSettings).mockRejectedValueOnce(new Error('Profile write failed'));
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+
+    await vi.waitFor(() => expect(notices.length).toBe(2));
+    expect(notices[1].kind).toBe('error');
+    expect(notices[1].message).toContain('Profile write failed');
+    await vi.waitFor(() => expect(exportBtn.disabled).toBe(false));
+    expect(ctx.view.restoreAfterPrint).not.toHaveBeenCalled();
+  });
+
   it('runs print command with prepareForPrint and restoreAfterPrint in finally', async () => {
     const { ctx, api } = createMockContext();
     installPdf(ctx);

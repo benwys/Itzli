@@ -110,15 +110,25 @@ describe('reading-search indexing and matching', () => {
     expect(findReadingMatches(index, 'lorem', false).length).toBe(5);
   });
 
-  it('maps case-insensitive matches safely across characters whose lowercase expands (e.g. Turkish İ)', () => {
+  it('maps case-insensitive matches safely across Unicode edge cases (Turkish İ, Greek ΣΟΣ, surrogate pairs, regex chars)', () => {
     document.body.innerHTML = '';
     const preview = el('div', { cls: 'markdown-preview-view', parent: document.body });
-    preview.innerHTML = '<div class="el-p"><p>İstanbul and target</p></div>';
+    preview.innerHTML = '<div class="el-p"><p>İstanbul target ΣΟΣ σος 𐐀 𐐨 a+b (c) [d] $5</p></div>';
     const index = buildReadingTextIndex(preview, { includeInlineTitle: true, includeProperties: true });
-    const matches = findReadingMatches(index, 'target', false);
-    expect(matches.length).toBe(1);
-    const range = createMatchRange(index, matches[0]);
-    expect(range?.toString()).toBe('target');
+
+    const targetMatches = findReadingMatches(index, 'target', false);
+    expect(targetMatches.length).toBe(1);
+    expect(createMatchRange(index, targetMatches[0])?.toString()).toBe('target');
+
+    const greekMatches = findReadingMatches(index, 'ΣΟΣ', false);
+    expect(greekMatches.map((m) => createMatchRange(index, m)?.toString())).toEqual(['ΣΟΣ', 'σος']);
+
+    const deseretMatches = findReadingMatches(index, '𐐀', false);
+    expect(deseretMatches.map((m) => createMatchRange(index, m)?.toString())).toEqual(['𐐀', '𐐨']);
+
+    const literalMatches = findReadingMatches(index, 'a+b (c) [d] $5', false);
+    expect(literalMatches.length).toBe(1);
+    expect(createMatchRange(index, literalMatches[0])?.toString()).toBe('a+b (c) [d] $5');
   });
 });
 

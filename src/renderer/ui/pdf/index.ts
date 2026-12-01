@@ -25,6 +25,7 @@ export function install(ctx: AppContext): void {
   ): Promise<'ok' | 'canceled' | 'error'> => {
     if (busy) return 'canceled';
     busy = true;
+    let prepared = false;
     try {
       await ctx.settings.update({ pdf: { ...opts } });
       const targetPath = await ctx.api.pickPdfPath(`${docName}.pdf`);
@@ -34,36 +35,34 @@ export function install(ctx: AppContext): void {
       closeModal();
       await waitPaint();
 
-      try {
-        await ctx.view.prepareForPrint(opts);
-        const result = await ctx.api.printToPdf(targetPath, opts);
-        if (result.ok) {
-          ctx.events.emit('notice', {
-            message: t('settings.pdf.exportSuccess', { file: basename(targetPath) }),
-            kind: 'success',
-            action: {
-              label: t('settings.pdf.showInFolder'),
-              run: () => void ctx.api.showItemInFolder(targetPath),
-            },
-          });
-          return 'ok';
-        }
+      prepared = true;
+      await ctx.view.prepareForPrint(opts);
+      const result = await ctx.api.printToPdf(targetPath, opts);
+      if (result.ok) {
         ctx.events.emit('notice', {
-          message: t('settings.pdf.exportError', { message: result.message }),
-          kind: 'error',
+          message: t('settings.pdf.exportSuccess', { file: basename(targetPath) }),
+          kind: 'success',
+          action: {
+            label: t('settings.pdf.showInFolder'),
+            run: () => void ctx.api.showItemInFolder(targetPath),
+          },
         });
-        return 'error';
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        ctx.events.emit('notice', {
-          message: t('settings.pdf.exportError', { message }),
-          kind: 'error',
-        });
-        return 'error';
-      } finally {
-        ctx.view.restoreAfterPrint();
+        return 'ok';
       }
+      ctx.events.emit('notice', {
+        message: t('settings.pdf.exportError', { message: result.message }),
+        kind: 'error',
+      });
+      return 'error';
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      ctx.events.emit('notice', {
+        message: t('settings.pdf.exportError', { message }),
+        kind: 'error',
+      });
+      return 'error';
     } finally {
+      if (prepared) ctx.view.restoreAfterPrint();
       busy = false;
     }
   };
@@ -192,8 +191,8 @@ export function install(ctx: AppContext): void {
           if (busy) return;
           exportBtn.disabled = true;
           exportBtn.textContent = t('settings.pdf.exporting');
-          void executePdfExport(doc.name, { ...opts }, () => modalHandle.close()).then((status) => {
-            if (status === 'canceled' && exportBtn.isConnected) {
+          void executePdfExport(doc.name, { ...opts }, () => modalHandle.close()).finally(() => {
+            if (exportBtn.isConnected) {
               exportBtn.disabled = false;
               exportBtn.textContent = t('settings.pdf.export');
             }
