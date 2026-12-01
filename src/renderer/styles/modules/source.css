@@ -1,1 +1,70 @@
-/* Module layout (owner: module owner, see PLAN.md). Use only W4 tokens (var(--…)); no hard-coded colors. */
+/* CodeMirror 6 read-only source view layout (owner: W5 / agy-b). Uses only W4 tokens (SPEC §5.5, §7.3.3, §7.5). */
+
+.markdown-source-view.mod-cm6 {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.markdown-source-view.mod-cm6 .cm-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.markdown-source-view.mod-cm6 .cm-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: var(--file-margins);
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+}
+
+.markdown-source-view.mod-cm6.is-readable-line-width .cm-scroller {
+  padding-inline: max(var(--file-margins), calc((100% - var(--file-line-width)) / 2));
+}
+
+.markdown-source-view.mod-cm6 .cm-scroller:focus-visible {
+  outline: none;
+}
+
+.markdown-source-view.mod-cm6 .cm-content {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: var(--size-4-16);
+}
+
+.markdown-source-view.mod-cm6 .cm-gutters {
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.markdown-source-view.mod-cm6 .cm-content ::selection {
+  background-color: var(--text-selection);
+}
+
+/* Search highlights provided by W6 (ui/search/source-search.ts) */
+.markdown-source-view.mod-cm6 .cm-searchMatch {
+  background-color: var(--search-match-bg);
+  border-radius: var(--size-2-1);
+}
+
+.markdown-source-view.mod-cm6 .cm-searchMatch.cm-searchMatch-selected {
+  background-color: var(--search-match-current-bg);
+}

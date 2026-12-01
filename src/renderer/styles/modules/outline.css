@@ -156,12 +156,14 @@
   font-weight: var(--font-medium);
 }
 
-.outline-tree .tree-item-icon {
+.outline-tree .tree-item-icon,
+.outline-tree .tree-item-icon.collapse-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--size-4-4);
   height: var(--size-4-4);
+  margin-inline-start: 0;
   flex-shrink: 0;
   color: var(--text-faint);
   border-radius: var(--radius-s);
