@@ -57,7 +57,7 @@ Error $\undefinedMacro{x}$.`);
     expect(formulas[1].querySelector('mjx-container[display="true"] svg')).toBeTruthy();
     expect(formulas[2].classList.contains('math-error')).toBe(true);
     expect(formulas[2].textContent).toContain(String.raw`\undefinedMacro{x}`);
-    expect(formulas[2].textContent).toContain('Undefined control sequence');
+    expect(formulas[2].textContent).toContain(' Invalid TeX. Undefined control sequence');
   } finally {
     view.restoreAfterPrint();
   }
@@ -145,7 +145,7 @@ it('prepares PDF from source mode and restores view, folds, and the focus', asyn
   expect(sourceLine).toHaveBeenLastCalledWith(6);
 });
 
-it('shows footnotes after the hover delay, closes on Escape, and flashes the linked definition', () => {
+it('shows footnotes after the hover delay, closes on Escape from the outline, and flashes the definition', () => {
   vi.useFakeTimers();
   const { ctx, view } = viewHarness();
   const doc = documentPayload('Read this[^one].\n\n[^one]: A **formatted** footnote.');
@@ -153,6 +153,9 @@ it('shows footnotes after the hover delay, closes on Escape, and flashes the lin
   const root = view.getReadingRoot()!;
   const link = root.querySelector<HTMLAnchorElement>('.footnote-ref a')!;
   const definition = root.querySelector('#fn-1')!;
+  const outline = ctx.layout.rightSidebar;
+  outline.tabIndex = 0;
+  outline.focus();
   Object.defineProperty(definition, 'scrollIntoView', { value: vi.fn() });
   link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
   vi.advanceTimersByTime(299);
@@ -161,7 +164,7 @@ it('shows footnotes after the hover delay, closes on Escape, and flashes the lin
   expect(document.querySelector('.footnote-popover strong')?.textContent).toBe('formatted');
   expect(link.getAttribute('aria-describedby')).toBe('itzli-footnote-popover');
 
-  root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  outline.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   expect(document.querySelector('.footnote-popover')).toBeNull();
   expect(link.hasAttribute('aria-describedby')).toBe(false);
   link.click();
@@ -169,6 +172,69 @@ it('shows footnotes after the hover delay, closes on Escape, and flashes the lin
   expect(definition.classList.contains('is-flashing')).toBe(true);
   vi.advanceTimersByTime(1000);
   expect(definition.classList.contains('is-flashing')).toBe(false);
+});
+
+it('typesets formulas inside the footnote popover', async () => {
+  vi.useFakeTimers();
+  const { ctx, view } = viewHarness();
+  ctx.events.emit('doc:loaded', {
+    doc: documentPayload('Read this[^one].\n\n[^one]: Formula $x^2$.'),
+    viewState: null,
+  });
+  const link = view.getReadingRoot()!.querySelector<HTMLAnchorElement>('.footnote-ref a')!;
+  try {
+    link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(300);
+    await vi.waitFor(() => expect(document.querySelector('.footnote-popover .math svg')).toBeTruthy());
+  } finally {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+  }
+});
+
+it('waits for lazy images to load and decode before print, with a bounded wait', async () => {
+  vi.useFakeTimers();
+  const { ctx, view } = viewHarness();
+  ctx.events.emit('doc:loaded', {
+    doc: documentPayload('![Local image](image.png)'),
+    viewState: null,
+  });
+  const image = view.getReadingRoot()!.querySelector('img')!;
+  const decoding = Promise.withResolvers<void>();
+  const decode = vi.fn(() => decoding.promise);
+  let loaded = false;
+  Object.defineProperties(image, {
+    complete: { get: () => loaded },
+    naturalWidth: { get: () => (loaded ? 16 : 0) },
+    decode: { value: decode },
+  });
+  const prepared = vi.fn();
+  try {
+    const pending = view.prepareForPrint(DEFAULT_SETTINGS.pdf).then(prepared);
+    expect(image.loading).toBe('eager');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(prepared).not.toHaveBeenCalled();
+    loaded = true;
+    image.dispatchEvent(new Event('load'));
+    await vi.advanceTimersByTimeAsync(1);
+    expect(decode).toHaveBeenCalledOnce();
+    expect(prepared).not.toHaveBeenCalled();
+    decoding.resolve();
+    await pending;
+    expect(prepared).toHaveBeenCalledOnce();
+  } finally {
+    view.restoreAfterPrint();
+  }
+  expect(image.loading).toBe('lazy');
+
+  loaded = false;
+  try {
+    const pending = view.prepareForPrint(DEFAULT_SETTINGS.pdf).then(prepared);
+    await vi.advanceTimersByTimeAsync(4000);
+    await pending;
+    expect(prepared).toHaveBeenCalledTimes(2);
+  } finally {
+    view.restoreAfterPrint();
+  }
 });
 
 it('focuses newly opened content, scrolls by key, and selects only document content', () => {

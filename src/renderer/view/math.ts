@@ -60,11 +60,13 @@ export class MathFormulas {
       .catch((error: unknown) => {
         if (this.disposed) return;
         formula.classList.add('math-error', 'is-loaded');
-        el('span', {
-          cls: 'math-error-message',
-          text: this.ctx.i18n.t('view.math.error', { message: errorMessage(error) }),
-          parent: formula,
-        });
+        formula.append(
+          ' ',
+          el('span', {
+            cls: 'math-error-message',
+            text: this.ctx.i18n.t('view.math.error', { message: errorMessage(error) }),
+          }),
+        );
       })
       .finally(() => this.pending.delete(formula));
     this.pending.set(formula, task);

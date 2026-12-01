@@ -3,6 +3,11 @@ import type { AppContext } from '../lib/context';
 import { el } from '../lib/dom';
 
 const REMOTE = /^(?:https?:)?\/\//i;
+const pendingLookups = new WeakMap<HTMLImageElement | HTMLMediaElement, Promise<string | null>>();
+
+export function pendingAssetLookup(media: HTMLImageElement): Promise<string | null> | undefined {
+  return pendingLookups.get(media);
+}
 
 export function setupMedia(ctx: AppContext, root: HTMLElement, docPath: string): void {
   for (const blocked of root.querySelectorAll<HTMLElement>('.image-embed.is-remote-blocked:not(img)')) {
@@ -49,7 +54,9 @@ export function setupMedia(ctx: AppContext, root: HTMLElement, docPath: string):
       if (lookup === 'available' && embed && !/\/|%2f/i.test(original) && localPath && mediaKind(localPath)) {
         lookup = 'pending';
         try {
-          const path = await ctx.api.findAsset(docPath, basename(localPath));
+          const pending = ctx.api.findAsset(docPath, basename(localPath));
+          pendingLookups.set(media, pending);
+          const path = await pending;
           if (!root.isConnected || !root.contains(media)) return;
           if (path && assetUrl(path) !== src) {
             media.src = assetUrl(path);
@@ -59,6 +66,7 @@ export function setupMedia(ctx: AppContext, root: HTMLElement, docPath: string):
           console.error('[itzli] asset lookup failed', error);
         } finally {
           lookup = 'used';
+          pendingLookups.delete(media);
         }
       }
       if (root.contains(media)) placeholder('missing');

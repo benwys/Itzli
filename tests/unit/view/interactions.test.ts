@@ -90,7 +90,7 @@ it('changes only the checkbox marker and uses the updated line for a second clic
   input.click();
   expect(input.checked).toBe(false);
   expect(input.disabled).toBe(true);
-  expect(input.parentElement?.dataset['task']).toBe(' ');
+  expect(input.parentElement?.dataset['task']).toBe('');
   expect(toggleTask).toHaveBeenCalledWith({
     path: doc.path,
     line: 2,
@@ -256,6 +256,8 @@ it('formats known Prism grammars, preserves unknown code and copies the original
   expect(clipboardWriteText).toHaveBeenCalledWith('const x: number = 1;\u00a0');
   await Promise.resolve();
   expect(button.getAttribute('aria-label')).toBe('Copied');
+  expect(button.classList.contains('is-copied')).toBe(true);
   vi.advanceTimersByTime(1500);
   expect(button.getAttribute('aria-label')).toBe('Copy');
+  expect(button.classList.contains('is-copied')).toBe(false);
 });

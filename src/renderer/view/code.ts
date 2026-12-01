@@ -12,6 +12,7 @@ export function setupCode(ctx: AppContext, root: HTMLElement): void {
     let resetTimer = 0;
     const display = (copied: boolean): void => {
       const label = ctx.i18n.t(copied ? 'view.code.copied' : 'view.code.copy');
+      button.classList.toggle('is-copied', copied);
       button.setAttribute('aria-label', label);
       ctx.ui.setTooltip(button, label);
       setIcon(button, copied ? 'check' : 'copy');
@@ -21,9 +22,12 @@ export function setupCode(ctx: AppContext, root: HTMLElement): void {
       void ctx.api
         .clipboardWriteText(raw)
         .then(() => {
+          if (!button.isConnected) return;
           display(true);
           window.clearTimeout(resetTimer);
-          resetTimer = window.setTimeout(() => display(false), 1500);
+          resetTimer = window.setTimeout(() => {
+            if (button.isConnected) display(false);
+          }, 1500);
         })
         .catch((error: unknown) => {
           console.error('[itzli] failed to copy code', error);

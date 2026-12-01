@@ -56,7 +56,7 @@ export class TaskCheckboxes {
     const item = input.closest<HTMLElement>('li.task-list-item');
     if (!item) return;
     item.classList.toggle('is-checked', input.checked);
-    item.dataset['task'] = marker;
+    item.dataset['task'] = marker === ' ' ? '' : marker;
   }
 
   private async toggle(input: HTMLInputElement): Promise<void> {

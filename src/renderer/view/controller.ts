@@ -14,7 +14,7 @@ import { setupLinks } from './links';
 import { MathFormulas } from './math';
 import { setupMedia } from './media';
 import { capturePosition, sectionAtLine, viewportTop, type ScrollPosition } from './position';
-import { enterPrintLayout } from './print';
+import { enterPrintLayout, waitForPrintImages } from './print';
 import { mountProperties, updatePropertiesCollapse } from './properties';
 import { TaskCheckboxes } from './tasks';
 
@@ -100,6 +100,7 @@ export class ViewControllerImpl implements ViewController {
     }
     const settings = this.ctx.settings.get();
     const sameDocument = this.doc?.path === doc.path;
+    if (!sameDocument && this.doc) this.saveViewState();
     const prevMode = this.mode;
     const saved = settings.restoreViewState ? viewState : null;
     const position = sameDocument
@@ -172,7 +173,7 @@ export class ViewControllerImpl implements ViewController {
     setupCode(this.ctx, preview);
     hydrateIcons(preview);
     setupReadingKeys(preview);
-    this.hideFootnote = setupFootnotes(this.ctx, preview, result.footnotes);
+    this.hideFootnote = setupFootnotes(this.ctx, preview, result.footnotes, doc.path);
     this.formulas = result.features.math ? new MathFormulas(this.ctx, preview) : null;
     this.diagrams = result.features.mermaid ? new MermaidDiagrams(this.ctx, preview) : null;
 
@@ -440,6 +441,7 @@ export class ViewControllerImpl implements ViewController {
       this.formulas?.typesetAll(),
       this.diagrams?.setPrintMode(true),
       document.fonts?.ready,
+      waitForPrintImages(preview),
     ]).then(() => undefined);
     await this.printState.ready;
   }

@@ -105,10 +105,13 @@ describe('reading view controller', () => {
     vi.advanceTimersByTime(150);
     expect(saveViewState).toHaveBeenCalledWith(doc.path, expect.objectContaining({ scrollLine: 6, scrollOffset: 17 }));
 
+    saveViewState.mockClear();
+    view.getReadingRoot()!.scrollTop = 188;
     ctx.events.emit('doc:loaded', {
       doc: documentPayload('', '/docs/other.md'),
       viewState: { scrollLine: 6, scrollOffset: 7, mode: 'reading', updatedAt: 0 },
     });
+    expect(saveViewState).toHaveBeenCalledWith(doc.path, expect.objectContaining({ scrollLine: 6, scrollOffset: 28 }));
     expect(view.getReadingRoot()?.scrollTop).toBe(167);
   });
 
