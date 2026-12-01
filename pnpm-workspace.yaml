@@ -3,3 +3,5 @@ onlyBuiltDependencies:
   - esbuild
 ignoredBuiltDependencies:
   - electron-winstaller
+strictDepBuilds: false
+verifyDepsBeforeRun: false
