@@ -1,0 +1,24 @@
+/* Import order is part of the contract: tokens → themes → base → components → markdown → modules → print. */
+@import './tokens.css';
+@import './theme-light.css';
+@import './theme-dark.css';
+@import './base.css';
+@import './components.css';
+@import './markdown.css';
+@import './callouts.css';
+@import './code.css';
+@import './properties.css';
+@import './modules/shell.css';
+@import './modules/view.css';
+@import './modules/source.css';
+@import './modules/outline.css';
+@import './modules/statusbar.css';
+@import './modules/welcome.css';
+@import './modules/contextmenu.css';
+@import './modules/drop.css';
+@import './modules/search.css';
+@import './modules/palette.css';
+@import './modules/switcher.css';
+@import './modules/settings.css';
+@import './modules/pdf.css';
+@import './print.css';
