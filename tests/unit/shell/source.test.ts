@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
+import { HighlightStyle, syntaxTree } from '@codemirror/language';
+import { highlightTree, tags } from '@lezer/highlight';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import sourceCss from '../../../src/renderer/styles/modules/source.css?raw';
 import { install as installContextMenu, selectAllInDocument } from '../../../src/renderer/ui/contextmenu';
 import { install as installShell } from '../../../src/renderer/ui/shell';
 import { createSourceView, install as installSourceView } from '../../../src/renderer/ui/source';
+import { hasClosingFrontmatter } from '../../../src/renderer/ui/source/frontmatter';
 import { SourceSearchController } from '../../../src/renderer/ui/search/source-search';
 import { install as installView } from '../../../src/renderer/view';
 import { createTestContext, makeDoc } from './test-ctx';
@@ -246,5 +249,117 @@ describe('CodeMirror 6 read-only source view (ui/source)', () => {
     const cleanup = createSourceView(ctx);
     ctx.view.registerSourceView(cleanup);
     cleanup.destroy();
+  });
+
+  it('highlights YAML frontmatter keys, values, lists, and comments without misparsing [a, b] as a Markdown link (#155)', async () => {
+    expect(hasClosingFrontmatter('---\ntitle: ok\n---\n')).toBe(true);
+    expect(hasClosingFrontmatter('---\ntitle: ok\n...\n')).toBe(true);
+    expect(hasClosingFrontmatter('---\n---\n')).toBe(true);
+    expect(hasClosingFrontmatter('---\n# Only a horizontal rule\n')).toBe(false);
+    expect(hasClosingFrontmatter('\n---\ntitle: not-first-line\n---\n')).toBe(false);
+
+    const content = [
+      '---',
+      '# Frontmatter comment',
+      'title: Itzli showcase',
+      'tags:',
+      '  - demo',
+      '  - nested/tag',
+      'aliases: [Showcase, Pokaz]',
+      'rating: 4.5',
+      'published: true',
+      'created: 2026-12-01',
+      'updated: 2026-12-01T18:30:00',
+      'source: https://help.obsidian.md',
+      'empty:',
+      '---',
+      '',
+      '# Real Heading',
+      '',
+      '[Real Link](https://example.com)',
+      '',
+    ].join('\n');
+
+    const doc = makeDoc({ content });
+    const { ctx, viewMock } = createTestContext({ doc, settings: { defaultView: 'source' } });
+    installShell(ctx);
+    ctx.view = viewMock;
+
+    const sourceView = createSourceView(ctx);
+    sourceView.mount(ctx.layout.sourceContainer);
+    sourceView.setContent(content);
+    const view = await sourceView.whenReady();
+    expect(view).not.toBeNull();
+
+    const tree = syntaxTree(view!.state);
+    const probeStyle = HighlightStyle.define([
+      { tag: tags.processingInstruction, class: 'tok-fm-mark' },
+      { tag: tags.comment, class: 'tok-comment' },
+      { tag: tags.propertyName, class: 'tok-key' },
+      { tag: tags.punctuation, class: 'tok-punct' },
+      { tag: tags.string, class: 'tok-str' },
+      { tag: tags.number, class: 'tok-num' },
+      { tag: tags.bool, class: 'tok-bool' },
+      { tag: tags.atom, class: 'tok-atom' },
+      { tag: tags.url, class: 'tok-url' },
+      { tag: tags.list, class: 'tok-list' },
+      { tag: tags.link, class: 'tok-link' },
+      { tag: tags.heading1, class: 'tok-h1' },
+    ]);
+
+    const tokens: [string, string][] = [];
+    highlightTree(tree, probeStyle, (from, to, cls) => {
+      tokens.push([cls, content.slice(from, to)]);
+    });
+
+    // YAML keys, values, lists, dates, booleans, numbers, comments, URLs highlighted cleanly
+    expect(tokens).toContainEqual(['tok-fm-mark', '---']);
+    expect(tokens).toContainEqual(['tok-comment', '# Frontmatter comment']);
+    expect(tokens).toContainEqual(['tok-key', 'title']);
+    expect(tokens).toContainEqual(['tok-str', 'Itzli showcase']);
+    expect(tokens).toContainEqual(['tok-key', 'tags']);
+    expect(tokens).toContainEqual(['tok-list', '-']);
+    expect(tokens).toContainEqual(['tok-str', 'demo']);
+    expect(tokens).toContainEqual(['tok-key', 'aliases']);
+    expect(tokens).toContainEqual(['tok-str', 'Showcase']);
+    expect(tokens).toContainEqual(['tok-str', 'Pokaz']);
+    expect(tokens).toContainEqual(['tok-num', '4.5']);
+    expect(tokens).toContainEqual(['tok-bool', 'true']);
+    expect(tokens).toContainEqual(['tok-atom', '2026-12-01']);
+    expect(tokens).toContainEqual(['tok-atom', '2026-12-01T18:30:00']);
+    expect(tokens).toContainEqual(['tok-url', 'https://help.obsidian.md']);
+    expect(tokens).toContainEqual(['tok-key', 'empty']);
+
+    // '[Showcase, Pokaz]' is NOT parsed as a Markdown Link and closing '---' is NOT a SetextHeading
+    const fmNodes: string[] = [];
+    const fmEnd = content.indexOf('\n---\n') + 4;
+    tree.iterate({
+      from: 0,
+      to: fmEnd,
+      enter: (n) => {
+        fmNodes.push(n.name);
+      },
+    });
+    expect(fmNodes).toContain('Frontmatter');
+    expect(fmNodes).not.toContain('Link');
+    expect(fmNodes).not.toContain('SetextHeading2');
+    expect(tokens.some(([cls, txt]) => cls.includes('tok-link') && txt.includes('Showcase'))).toBe(false);
+
+    // Body Markdown after frontmatter still parses normally
+    expect(tokens.some(([cls, txt]) => cls.includes('tok-h1') && txt.includes('Real Heading'))).toBe(true);
+    expect(tokens.some(([cls, txt]) => cls.includes('tok-link') && txt.includes('Real Link'))).toBe(true);
+
+    // Switching content via setContent to an unclosed '---' parses as HorizontalRule, not Frontmatter
+    sourceView.setContent('---\n\n# Heading after HR\n');
+    const hrNodes: string[] = [];
+    syntaxTree(view!.state).iterate({
+      enter: (n) => {
+        hrNodes.push(n.name);
+      },
+    });
+    expect(hrNodes).toContain('HorizontalRule');
+    expect(hrNodes).not.toContain('Frontmatter');
+
+    sourceView.destroy();
   });
 });

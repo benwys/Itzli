@@ -10,6 +10,7 @@ import type * as CmView from '@codemirror/view';
 import type * as LezerHighlight from '@lezer/highlight';
 import type { AppContext, SourceViewApi } from '../../lib/context';
 import { el } from '../../lib/dom';
+import { createFrontmatterExtension } from './frontmatter';
 import { registerSourceSelection, unregisterSourceSelection, type SourceSelectionBridge } from './selection';
 
 interface CmBundle {
@@ -253,6 +254,7 @@ export function createSourceView(ctx: AppContext): ManagedSourceView {
             cm.viewMod.EditorView.lineWrapping,
             cm.mdMod.markdown({
               base: cm.mdMod.markdownLanguage,
+              extensions: [createFrontmatterExtension(cm.langMod, cm.highlightMod, () => content)],
               addKeymap: false,
               completeHTMLTags: false,
               pasteURLAsLink: false,
