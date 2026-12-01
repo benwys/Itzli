@@ -29,6 +29,52 @@ const messages: Record<string, string> = {
 
   'shell.notice.largeFile': 'Ten plik jest duży ({size} MB) — renderowanie może chwilę potrwać.',
   'shell.notice.pathCopied': 'Skopiowano ścieżkę pliku',
+
+  'shell.outline.title': 'Konspekt',
+  'shell.outline.empty': 'Brak nagłówków',
+  'shell.outline.noMatches': 'Brak pasujących nagłówków',
+  'shell.outline.collapseAll': 'Zwiń wszystko',
+  'shell.outline.expandAll': 'Rozwiń wszystko',
+  'shell.outline.filterToggle': 'Filtruj nagłówki',
+  'shell.outline.filterPlaceholder': 'Filtruj nagłówki…',
+  'shell.outline.clearFilter': 'Wyczyść filtr',
+  'shell.outline.toggleSection': 'Zwiń lub rozwiń sekcję',
+
+  'shell.statusbar.words.one': '{count} słowo',
+  'shell.statusbar.words.few': '{count} słowa',
+  'shell.statusbar.words.many': '{count} słów',
+  'shell.statusbar.words.other': '{count} słów',
+  'shell.statusbar.chars.one': '{count} znak',
+  'shell.statusbar.chars.few': '{count} znaki',
+  'shell.statusbar.chars.many': '{count} znaków',
+  'shell.statusbar.chars.other': '{count} znaków',
+  'shell.statusbar.documentTooltip': 'Statystyki dokumentu',
+  'shell.statusbar.selectionTooltip': 'Zaznaczony tekst',
+
+  'shell.welcome.subtitle': 'Czytnik pojedynczych plików Markdown',
+  'shell.welcome.openFile': 'Otwórz plik…',
+  'shell.welcome.recentTitle': 'Ostatnie pliki',
+  'shell.welcome.recentEmpty': 'Brak ostatnich plików',
+  'shell.welcome.clearRecent': 'Wyczyść listę',
+  'shell.welcome.removeRecent': 'Usuń z listy',
+  'shell.welcome.missingFile': 'Nie znaleziono pliku',
+  'shell.welcome.dropHint': 'Lub przeciągnij i upuść plik Markdown na to okno',
+
+  'shell.drop.hint': 'Upuść, aby otworzyć',
+  'shell.drop.invalidFile': 'Nie udało się odczytać ścieżki upuszczonego pliku.',
+
+  'shell.context.copy': 'Kopiuj',
+  'shell.context.selectAll': 'Zaznacz wszystko',
+  'shell.context.find': 'Znajdź w dokumencie',
+  'shell.context.openLink': 'Otwórz link',
+  'shell.context.copyLink': 'Kopiuj adres linku',
+  'shell.context.copyCode': 'Kopiuj kod',
+  'shell.context.copyImage': 'Kopiuj obraz',
+  'shell.context.showInFolder': 'Pokaż w menedżerze plików',
+  'shell.context.copiedLink': 'Skopiowano adres linku',
+  'shell.context.copiedCode': 'Skopiowano kod',
+  'shell.context.copiedImage': 'Skopiowano obraz',
+  'shell.context.copyImageFailed': 'Nie udało się skopiować obrazu',
 };
 
 export default messages;

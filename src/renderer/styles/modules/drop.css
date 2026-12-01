@@ -1,1 +1,48 @@
-/* Module layout (owner: module owner, see PLAN.md). Use only W4 tokens (var(--…)); no hard-coded colors. */
+/* Drag & drop overlay layout (owner: W5 / agy-b). Uses only W4 tokens (SPEC §5.13, §7.3.3, §7.5). */
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-4-6);
+  background: color-mix(in oklch, var(--background-primary) 78%, transparent);
+  backdrop-filter: blur(2px);
+  box-sizing: border-box;
+}
+
+.drop-overlay-card {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4-3);
+  width: min(360px, 100%);
+  padding: var(--size-4-8) var(--size-4-6);
+  border: 2px dashed var(--interactive-accent);
+  border-radius: var(--radius-l);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}
+
+.drop-overlay-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-accent);
+}
+
+.drop-overlay-icon .svg-icon {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}
+
+.drop-overlay-label {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+  text-align: center;
+}

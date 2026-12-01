@@ -29,6 +29,48 @@ const messages: Record<string, string> = {
 
   'shell.notice.largeFile': 'This file is large ({size} MB); rendering may take a moment.',
   'shell.notice.pathCopied': 'File path copied to clipboard',
+
+  'shell.outline.title': 'Outline',
+  'shell.outline.empty': 'No headings',
+  'shell.outline.noMatches': 'No matching headings',
+  'shell.outline.collapseAll': 'Collapse all',
+  'shell.outline.expandAll': 'Expand all',
+  'shell.outline.filterToggle': 'Filter headings',
+  'shell.outline.filterPlaceholder': 'Filter headings…',
+  'shell.outline.clearFilter': 'Clear filter',
+  'shell.outline.toggleSection': 'Toggle section',
+
+  'shell.statusbar.words.one': '{count} word',
+  'shell.statusbar.words.other': '{count} words',
+  'shell.statusbar.chars.one': '{count} character',
+  'shell.statusbar.chars.other': '{count} characters',
+  'shell.statusbar.documentTooltip': 'Document statistics',
+  'shell.statusbar.selectionTooltip': 'Selected text',
+
+  'shell.welcome.subtitle': 'Single-file Markdown reader',
+  'shell.welcome.openFile': 'Open file…',
+  'shell.welcome.recentTitle': 'Recent files',
+  'shell.welcome.recentEmpty': 'No recent files',
+  'shell.welcome.clearRecent': 'Clear list',
+  'shell.welcome.removeRecent': 'Remove from list',
+  'shell.welcome.missingFile': 'File not found',
+  'shell.welcome.dropHint': 'Or drag and drop a Markdown file onto this window',
+
+  'shell.drop.hint': 'Drop to open',
+  'shell.drop.invalidFile': 'Could not determine the path of the dropped file.',
+
+  'shell.context.copy': 'Copy',
+  'shell.context.selectAll': 'Select all',
+  'shell.context.find': 'Find in document',
+  'shell.context.openLink': 'Open link',
+  'shell.context.copyLink': 'Copy link address',
+  'shell.context.copyCode': 'Copy code',
+  'shell.context.copyImage': 'Copy image',
+  'shell.context.showInFolder': 'Show in file manager',
+  'shell.context.copiedLink': 'Link address copied',
+  'shell.context.copiedCode': 'Code copied',
+  'shell.context.copiedImage': 'Image copied',
+  'shell.context.copyImageFailed': 'Could not copy image',
 };
 
 export default messages;

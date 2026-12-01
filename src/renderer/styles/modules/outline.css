@@ -1,1 +1,200 @@
-/* Module layout (owner: module owner, see PLAN.md). Use only W4 tokens (var(--…)); no hard-coded colors. */
+/* Outline sidebar layout (owner: W5 / agy-b). Uses only W4 tokens (SPEC §5.6, §7.3.3, §7.5). */
+
+.outline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  height: var(--size-4-9);
+  padding: 0 var(--size-4-3);
+  flex-shrink: 0;
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  user-select: none;
+}
+
+.outline-title {
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.outline-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  flex-shrink: 0;
+}
+
+.outline-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-2-1);
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.outline-action:hover:not(:disabled) {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.outline-action.is-active {
+  color: var(--text-accent);
+  background: var(--background-modifier-hover);
+}
+
+.outline-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.outline-action .svg-icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.outline-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: var(--size-4-2) var(--size-4-2) var(--size-2-2);
+  flex-shrink: 0;
+}
+
+.outline-filter-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--size-2-2) var(--size-4-6) var(--size-2-2) var(--size-4-2);
+  font-size: var(--font-ui-small);
+  border-radius: var(--radius-s);
+  border: var(--border-width) solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.outline-filter-input:focus {
+  outline: none;
+  border-color: var(--background-modifier-border-focus);
+}
+
+.outline-filter-clear {
+  position: absolute;
+  right: var(--size-4-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-2-1);
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.outline-filter-clear:hover {
+  color: var(--text-normal);
+}
+
+.outline-filter-clear .svg-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.outline-tree {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--size-4-2);
+}
+
+.outline-empty {
+  padding: var(--size-4-4) var(--size-4-2);
+  font-size: var(--font-ui-small);
+  color: var(--text-faint);
+  text-align: center;
+}
+
+.outline-tree .tree-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.outline-tree .tree-item-self {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  padding: var(--size-2-2) var(--size-4-2);
+  padding-left: var(--size-4-5);
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-small);
+  line-height: var(--line-height-tight);
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.outline-tree .tree-item-self.mod-collapsible {
+  padding-left: var(--size-2-1);
+}
+
+.outline-tree .tree-item-self:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.outline-tree .tree-item-self.is-active {
+  background: var(--background-modifier-hover);
+  color: var(--text-accent);
+  font-weight: var(--font-medium);
+}
+
+.outline-tree .tree-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-4-4);
+  height: var(--size-4-4);
+  flex-shrink: 0;
+  color: var(--text-faint);
+  border-radius: var(--radius-s);
+}
+
+.outline-tree .tree-item-icon:hover {
+  color: var(--text-normal);
+}
+
+.outline-tree .tree-item-icon .svg-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  transition: transform 0.1s ease-in-out;
+}
+
+.outline-tree .tree-item.is-collapsed > .tree-item-self > .tree-item-icon .svg-icon {
+  transform: rotate(-90deg);
+}
+
+.outline-tree .tree-item-inner {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outline-tree .tree-item-children {
+  margin-left: var(--size-4-3);
+  padding-left: var(--size-4-2);
+  border-left: var(--border-width) solid var(--indentation-guide-color);
+}
+
+.outline-tree .tree-item.is-collapsed > .tree-item-children {
+  display: none;
+}

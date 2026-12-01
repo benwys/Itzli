@@ -1,1 +1,1 @@
-/* Module layout (owner: module owner, see PLAN.md). Use only W4 tokens (var(--…)); no hard-coded colors. */
+/* Context menu layout (owner: W5 / agy-b). Context menus render via UiServices .menu (shell.css & W4 components.css). */
