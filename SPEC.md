@@ -283,7 +283,8 @@ i `.markdown-source-view`.
 - Wyszukiwanie (5.7), konspekt (klik przewija do linii) i licznik słów działają również tutaj.
 
 ### 5.6 Konspekt (M)
-- Prawy panel boczny „Konspekt”: drzewo nagłówków h1–h6 (bez frontmattera, kodu, komentarzy, nagłówków HTML); wcięcie wg
+- Prawy panel boczny „Konspekt”: drzewo nagłówków h1–h6 najwyższego poziomu dokumentu, jak w Obsidianie (bez nagłówków
+  wewnątrz cytatów, calloutów i list oraz bez frontmattera, kodu, komentarzy i nagłówków HTML); wcięcie wg
   poziomu; węzły z dziećmi zwijalne; przycisk „Zwiń/rozwiń wszystko”.
 - Klik → przewinięcie do nagłówka (rozwinięcie zwiniętych przodków) + podświetlenie (I-11).
 - **(S)** Aktywny nagłówek (sekcja na górze ekranu) wyróżniony podczas przewijania.
