@@ -44,6 +44,7 @@ interface PrintState {
 }
 
 export class ViewControllerImpl implements ViewController {
+  private readonly viewWindow = window;
   private mode: ViewMode;
   private tasks: TaskCheckboxes;
   private doc: DocumentPayload | null = null;
@@ -80,9 +81,9 @@ export class ViewControllerImpl implements ViewController {
       else if (!this.printState && this.previewView && settings.propertiesCollapsed !== prev.propertiesCollapsed) {
         updatePropertiesCollapse(this.previewView, settings.propertiesCollapsed);
       }
-      if (prev.restoreViewState && !settings.restoreViewState) window.clearTimeout(this.saveTimer);
+      if (prev.restoreViewState && !settings.restoreViewState) this.viewWindow.clearTimeout(this.saveTimer);
     });
-    window.addEventListener('beforeunload', () => this.saveViewState());
+    this.viewWindow.addEventListener('beforeunload', () => this.saveViewState());
     setupViewInput(ctx);
   }
 
@@ -109,7 +110,7 @@ export class ViewControllerImpl implements ViewController {
         };
     const savedFolds = sameDocument ? (this.folds?.snapshot() ?? []) : [];
     const updateSource = !sameDocument || this.doc?.content !== doc.content;
-    window.clearTimeout(this.saveTimer);
+    this.viewWindow.clearTimeout(this.saveTimer);
     this.doc = doc;
     if (!sameDocument) {
       this.mode = saved?.mode ?? settings.defaultView;
@@ -376,14 +377,14 @@ export class ViewControllerImpl implements ViewController {
 
   private onScroll = (): void => {
     if (this.scrollFrame) return;
-    this.scrollFrame = window.requestAnimationFrame(() => {
+    this.scrollFrame = this.viewWindow.requestAnimationFrame(() => {
       this.scrollFrame = 0;
       this.reportScroll();
     });
   };
 
   private reportScroll(): void {
-    if (!this.doc || this.printState) return;
+    if (!this.doc || this.printState || !this.readingView.isConnected) return;
     const topLine = this.getTopLine();
     this.ctx.events.emit('view:scroll', { topLine });
     const headings = this.result?.headings ?? [];
@@ -399,15 +400,15 @@ export class ViewControllerImpl implements ViewController {
       this.activeHeading = id;
       this.ctx.events.emit('view:activeHeading', { id });
     }
-    window.clearTimeout(this.saveTimer);
+    this.viewWindow.clearTimeout(this.saveTimer);
     if (this.ctx.settings.get().restoreViewState) {
-      this.saveTimer = window.setTimeout(() => this.saveViewState(), 150);
+      this.saveTimer = this.viewWindow.setTimeout(() => this.saveViewState(), 150);
     }
   }
 
   private saveViewState(): void {
-    window.clearTimeout(this.saveTimer);
-    if (!this.doc || !this.ctx.settings.get().restoreViewState) return;
+    this.viewWindow.clearTimeout(this.saveTimer);
+    if (!this.doc || !this.readingView.isConnected || !this.ctx.settings.get().restoreViewState) return;
     const { line, offset } = this.printState?.position ?? this.getPosition();
     this.ctx.api.saveViewState(this.doc.path, {
       mode: this.mode,

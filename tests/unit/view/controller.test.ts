@@ -112,6 +112,19 @@ describe('reading view controller', () => {
     expect(view.getReadingRoot()?.scrollTop).toBe(167);
   });
 
+  it('ignores a pending state write or scroll report after view teardown', () => {
+    const { ctx, view, saveViewState } = viewHarness();
+    mockSections([paragraph(0, '<p>Note</p>')]);
+    ctx.events.emit('doc:loaded', { doc: documentPayload(), viewState: null });
+    const report = vi.fn();
+    ctx.events.on('view:scroll', report);
+    view.getReadingRoot()?.dispatchEvent(new Event('scroll'));
+    ctx.layout.root.remove();
+    vi.advanceTimersByTime(200);
+    expect(saveViewState).not.toHaveBeenCalled();
+    expect(report).not.toHaveBeenCalled();
+  });
+
   it('restores source mode and transfers the visible source line in both directions', () => {
     const { ctx, view } = viewHarness();
     mockSections([heading(0, 1, 'intro'), paragraph(5, '<p>body</p>')]);
