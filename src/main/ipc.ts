@@ -92,7 +92,9 @@ export function registerIpc(windows: ReaderWindows, snippets: Snippets): void {
   handle(IPC.clearRecentFiles, () => profile.clearRecent());
   on(IPC.saveViewState, (source, value, state) => {
     const path = asAbsolutePath(value);
-    if (path && source.target?.path === path) profile.saveViewState(path, state);
+    if (path && (source.target?.path === path || source.previousViewPath === path)) {
+      profile.saveViewState(path, state);
+    }
   });
   handle(IPC.openExternal, (_source, url) => openExternal(url));
   handle(IPC.clipboardWriteText, (_source, text) => typeof text === 'string' ? clipboard.writeText(text) : undefined);

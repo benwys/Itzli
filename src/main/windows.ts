@@ -23,6 +23,7 @@ interface Target {
 export interface ReaderWindow {
   window: BrowserWindow;
   target: Target | null;
+  previousViewPath: string | null;
   initialRequested: boolean;
 }
 
@@ -146,7 +147,7 @@ export class ReaderWindows {
       },
     });
     const id = window.webContents.id;
-    const reader: ReaderWindow = { window, target: null, initialRequested: false };
+    const reader: ReaderWindow = { window, target: null, previousViewPath: null, initialRequested: false };
     this.windows.set(id, reader);
 
     const maximize = this.windows.size === 1 && this.profile.windowState?.maximized;
@@ -173,6 +174,7 @@ export class ReaderWindows {
   }
 
   private setTarget(reader: ReaderWindow, path: string, identity: string): Promise<void> {
+    reader.previousViewPath = reader.target?.doc?.path ?? reader.previousViewPath;
     reader.target?.stopWatching();
     reader.window.setTitle(`${stem(path)} — Itzli`);
     const target: Target = {
