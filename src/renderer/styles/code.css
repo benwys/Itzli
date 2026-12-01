@@ -1,1 +1,189 @@
-/* Owner: W4 / agy-a. SPEC §5.11, §7.5. */
+/* Owner: W4 / agy-a. SPEC §5.2.8, §5.3 I-05, §7.3.1, §7.5.
+ * Fenced/indented code blocks, PrismJS token mapping to --code-* tokens, and copy button.
+ */
+
+.markdown-rendered pre {
+  position: relative;
+  min-height: 38px;
+  padding: var(--size-4-3) var(--size-4-4);
+  margin-block: var(--p-spacing);
+  background-color: var(--code-background);
+  border: var(--code-border-width) solid var(--code-border-color);
+  border-radius: var(--code-radius);
+  overflow-x: auto;
+  white-space: var(--code-white-space);
+  tab-size: 4;
+}
+
+.markdown-rendered pre > code {
+  display: block;
+  padding: 0;
+  background-color: transparent;
+  border-radius: 0;
+  font-family: var(--font-monospace);
+  font-size: var(--code-size);
+  line-height: var(--line-height-normal);
+  color: var(--code-normal);
+  white-space: inherit;
+  word-break: break-word;
+}
+
+/* Raw YAML frontmatter in "source" mode (SPEC §5.4, §7.3) */
+.markdown-rendered .el-pre.frontmatter-source > pre {
+  margin-top: 0;
+  margin-bottom: var(--size-4-4);
+  border: var(--border-width) solid var(--background-modifier-border);
+}
+
+/* Copy code button (SPEC §5.3 I-05) */
+.markdown-rendered pre > button.copy-code-button {
+  position: absolute;
+  top: var(--size-4-1);
+  inset-inline-end: var(--size-4-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-2-1);
+  height: auto;
+  padding: var(--size-2-2) var(--size-4-2);
+  border: none;
+  border-radius: var(--radius-s);
+  background-color: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    opacity var(--anim-duration-fast) ease,
+    background-color var(--anim-duration-superfast) ease,
+    color var(--anim-duration-superfast) ease;
+}
+
+.markdown-rendered pre:hover > button.copy-code-button,
+.markdown-rendered pre > button.copy-code-button:focus-visible,
+.markdown-rendered pre > button.copy-code-button.is-copied {
+  opacity: 1;
+}
+
+.markdown-rendered pre > button.copy-code-button:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.markdown-rendered pre > button.copy-code-button.is-copied {
+  color: var(--text-success);
+}
+
+.markdown-rendered pre > button.copy-code-button svg.svg-icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+  stroke-width: var(--icon-s-stroke-width);
+}
+
+/* PrismJS token highlighting mapped strictly to SPEC §7.5 --code-* tokens */
+.markdown-rendered code[class*='language-'],
+.markdown-rendered pre[class*='language-'] {
+  color: var(--code-normal);
+  font-family: var(--font-monospace);
+  text-align: start;
+  word-spacing: normal;
+  word-wrap: normal;
+  hyphens: none;
+}
+
+.markdown-rendered .token.comment,
+.markdown-rendered .token.prolog,
+.markdown-rendered .token.doctype,
+.markdown-rendered .token.cdata {
+  color: var(--code-comment);
+}
+
+.markdown-rendered .token.punctuation {
+  color: var(--code-punctuation);
+}
+
+.markdown-rendered .token.namespace {
+  opacity: 0.75;
+}
+
+.markdown-rendered .token.tag,
+.markdown-rendered .token.deleted {
+  color: var(--code-tag);
+}
+
+.markdown-rendered .token.operator,
+.markdown-rendered .token.entity,
+.markdown-rendered .token.url,
+.markdown-rendered .language-css .token.string,
+.markdown-rendered .style .token.string {
+  color: var(--code-operator);
+}
+
+.markdown-rendered .token.property,
+.markdown-rendered .token.attr-name,
+.markdown-rendered .token.builtin,
+.markdown-rendered .token.variable {
+  color: var(--code-property);
+}
+
+.markdown-rendered .token.string,
+.markdown-rendered .token.char,
+.markdown-rendered .token.attr-value,
+.markdown-rendered .token.regex,
+.markdown-rendered .token.inserted {
+  color: var(--code-string);
+}
+
+.markdown-rendered .token.function,
+.markdown-rendered .token.function-name,
+.markdown-rendered .token.class-name {
+  color: var(--code-function);
+}
+
+.markdown-rendered .token.keyword,
+.markdown-rendered .token.atrule,
+.markdown-rendered .token.rule,
+.markdown-rendered .token.selector {
+  color: var(--code-keyword);
+}
+
+.markdown-rendered .token.boolean,
+.markdown-rendered .token.number,
+.markdown-rendered .token.constant,
+.markdown-rendered .token.symbol {
+  color: var(--code-value);
+}
+
+.markdown-rendered .token.important,
+.markdown-rendered .token.decorator,
+.markdown-rendered .token.annotation {
+  color: var(--code-important);
+}
+
+.markdown-rendered .token.important,
+.markdown-rendered .token.bold {
+  font-weight: var(--font-bold);
+}
+
+.markdown-rendered .token.italic {
+  font-style: italic;
+}
+
+.markdown-rendered .token.entity {
+  cursor: help;
+}
+
+/* Diff line highlighting */
+.markdown-rendered .language-diff .token.inserted {
+  background-color: color-mix(in oklch, var(--color-green) 14%, transparent);
+}
+
+.markdown-rendered .language-diff .token.deleted {
+  background-color: color-mix(in oklch, var(--color-red) 14%, transparent);
+}

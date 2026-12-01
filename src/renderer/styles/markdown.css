@@ -755,6 +755,7 @@
 
 .markdown-rendered .internal-embed.mod-unsupported,
 .markdown-rendered .internal-embed.mod-empty,
+.markdown-rendered .image-embed.is-remote-blocked,
 .markdown-rendered .mod-empty {
   display: inline-flex;
   align-items: center;

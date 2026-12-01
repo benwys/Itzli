@@ -1,1 +1,203 @@
-/* Owner: W4 / agy-a. SPEC §5.11, §7.5. */
+/* Owner: W4 / agy-a. SPEC §5.12, §7.3, §7.5.
+ * Print & PDF export stylesheet: forced light theme, no UI chrome, expanded folds, clean page breaks.
+ * Works with both `@media print` and W3's transient `body.is-printing` preparation class.
+ */
+
+body.is-printing .notice-container,
+body.is-printing .menu,
+body.is-printing .tooltip,
+body.is-printing .popover,
+body.is-printing .modal-container,
+body.is-printing .drop-overlay,
+body.is-printing .copy-code-button,
+body.is-printing .collapse-indicator,
+body.is-printing .callout-fold {
+  display: none !important;
+}
+
+body.is-printing .markdown-rendered .fold-hidden {
+  display: block !important;
+}
+
+body.is-printing .markdown-rendered li.is-collapsed > ul,
+body.is-printing .markdown-rendered li.is-collapsed > ol,
+body.is-printing .markdown-rendered .callout.is-collapsed > .callout-content {
+  display: block !important;
+}
+
+@media print {
+  /* Force light theme palette and preserve background colors in PDF export (SPEC §5.12) */
+  :root,
+  body,
+  body.theme-light,
+  body.theme-dark {
+    color-scheme: light;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+
+    --color-base-00: #ffffff;
+    --color-base-05: #fcfcfc;
+    --color-base-10: #fafafa;
+    --color-base-20: #f6f6f6;
+    --color-base-25: #efefef;
+    --color-base-30: #e4e4e4;
+    --color-base-35: #dadada;
+    --color-base-40: #bdbdbd;
+    --color-base-50: #ababab;
+    --color-base-60: #707070;
+    --color-base-70: #5c5c5c;
+    --color-base-100: #222222;
+
+    --mono-0: #ffffff;
+    --mono-100: #000000;
+    --mono-rgb-0: 255, 255, 255;
+    --mono-rgb-100: 0, 0, 0;
+
+    --color-red-rgb: 233, 49, 71;
+    --color-red: #e93147;
+    --color-orange-rgb: 236, 117, 0;
+    --color-orange: #ec7500;
+    --color-yellow-rgb: 224, 172, 0;
+    --color-yellow: #e0ac00;
+    --color-green-rgb: 8, 185, 78;
+    --color-green: #08b94e;
+    --color-cyan-rgb: 0, 191, 188;
+    --color-cyan: #00bfbc;
+    --color-blue-rgb: 8, 109, 221;
+    --color-blue: #086ddd;
+    --color-purple-rgb: 120, 82, 238;
+    --color-purple: #7852ee;
+    --color-pink-rgb: 213, 57, 132;
+    --color-pink: #d53984;
+
+    --color-accent-1: hsl(calc(var(--accent-h) - 1), calc(var(--accent-s) * 1.01), calc(var(--accent-l) * 0.85));
+    --color-accent-2: hsl(calc(var(--accent-h) - 3), calc(var(--accent-s) * 1.02), calc(var(--accent-l) * 0.94));
+    --interactive-normal: var(--color-base-00);
+    --interactive-hover: var(--color-base-10);
+    --interactive-accent: var(--color-accent-1);
+    --interactive-accent-hover: var(--color-accent-2);
+    --text-error: #d4263b;
+    --text-highlight-bg: rgba(255, 208, 0, 0.4);
+  }
+
+  /* Hide all application chrome, controls, overlays, and fold/copy indicators */
+  .view-header,
+  .workspace-split.mod-right-split,
+  .status-bar,
+  .file-banner,
+  .view-banner-slot,
+  .document-search-container,
+  .view-search-slot,
+  .modal-container,
+  .notice-container,
+  .menu,
+  .tooltip,
+  .popover,
+  .drop-overlay,
+  .welcome-slot,
+  .view-source-slot,
+  .copy-code-button,
+  .collapse-indicator,
+  .heading-collapse-indicator,
+  .list-collapse-indicator,
+  .callout-fold {
+    display: none !important;
+  }
+
+  /* Release viewport scroll containers so Chromium paginates the full document */
+  html,
+  body,
+  .app-container,
+  .workspace,
+  .workspace-split.mod-root,
+  .workspace-leaf,
+  .workspace-leaf-content,
+  .view-content,
+  .view-reading-slot,
+  .markdown-reading-view,
+  .markdown-preview-view {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+    background-color: #ffffff !important;
+    color: #222222 !important;
+  }
+
+  .markdown-preview-view {
+    padding: 0 !important;
+  }
+
+  .markdown-preview-sizer,
+  .markdown-preview-view.is-readable-line-width .markdown-preview-sizer {
+    max-width: none !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* Expand all folded headings, lists, callouts, and details */
+  .markdown-rendered .fold-hidden {
+    display: block !important;
+  }
+
+  .markdown-rendered li.is-collapsed > ul,
+  .markdown-rendered li.is-collapsed > ol {
+    display: block !important;
+  }
+
+  .markdown-rendered .callout.is-collapsed > .callout-content {
+    display: block !important;
+  }
+
+  .markdown-rendered details:not([open]) > :not(summary) {
+    display: block !important;
+  }
+
+  /* Keep external links clean and clickable in PDF */
+  .markdown-rendered a.external-link::after {
+    display: none !important;
+  }
+
+  .markdown-rendered pre,
+  .markdown-rendered .el-table,
+  .markdown-rendered .math-block,
+  .markdown-rendered .callout-content {
+    overflow: visible !important;
+  }
+
+  /* Clean pagination */
+  .markdown-rendered h1,
+  .markdown-rendered h2,
+  .markdown-rendered h3,
+  .markdown-rendered h4,
+  .markdown-rendered h5,
+  .markdown-rendered h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .markdown-rendered pre,
+  .markdown-rendered blockquote,
+  .markdown-rendered .callout,
+  .markdown-rendered figure,
+  .markdown-rendered .mermaid,
+  .markdown-rendered .math-block,
+  .markdown-rendered img,
+  .markdown-rendered tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .markdown-rendered p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .is-flashing {
+    animation: none !important;
+    background-color: transparent !important;
+  }
+}

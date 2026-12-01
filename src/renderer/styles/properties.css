@@ -1,1 +1,287 @@
-/* Owner: W4 / agy-a. SPEC §5.11, §7.5. */
+/* Owner: W4 / agy-a. SPEC §5.4, §7.3.2, §7.5.
+ * Read-only Properties (frontmatter) panel matching Obsidian's Properties layout and pills.
+ */
+
+.markdown-preview-view:not(.show-properties) .metadata-container {
+  display: none;
+}
+
+.markdown-rendered .metadata-container {
+  display: var(--metadata-display-reading);
+  max-width: var(--metadata-max-width);
+  padding: var(--metadata-padding);
+  margin-bottom: var(--size-4-4);
+  background-color: var(--metadata-background);
+  border: var(--metadata-border-width) solid var(--metadata-border-color);
+  border-radius: var(--metadata-border-radius);
+  font-family: var(--font-interface);
+  color: var(--text-normal);
+}
+
+/* Collapsible heading */
+.markdown-rendered .metadata-properties-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  padding: var(--size-2-1) var(--size-2-2);
+  margin-bottom: var(--size-4-2);
+  margin-inline-start: calc(-1 * var(--size-4-5));
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color var(--anim-duration-superfast) ease;
+}
+
+.markdown-rendered .metadata-properties-heading:hover {
+  color: var(--text-normal);
+}
+
+.markdown-rendered .metadata-properties-heading > .collapse-indicator {
+  width: var(--size-4-4);
+  height: var(--size-4-4);
+  opacity: 1;
+  color: var(--collapse-icon-color);
+}
+
+.markdown-rendered .metadata-container.is-collapsed .metadata-properties-heading {
+  margin-bottom: 0;
+}
+
+.markdown-rendered .metadata-container.is-collapsed .metadata-properties-heading > .collapse-indicator {
+  color: var(--collapse-icon-color-collapsed);
+}
+
+.markdown-rendered .metadata-container.is-collapsed .metadata-properties-heading > .collapse-indicator svg.svg-icon {
+  transform: rotate(-90deg);
+}
+
+.markdown-rendered .metadata-container.is-collapsed .metadata-content {
+  display: none;
+}
+
+.markdown-rendered .metadata-properties-title {
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  line-height: var(--line-height-tight);
+}
+
+/* Property rows */
+.markdown-rendered .metadata-properties {
+  display: flex;
+  flex-direction: column;
+  gap: var(--metadata-gap);
+}
+
+.markdown-rendered .metadata-property {
+  display: flex;
+  align-items: flex-start;
+  min-height: var(--metadata-input-height);
+  padding: var(--metadata-property-padding);
+  background-color: var(--metadata-property-background);
+  border-radius: var(--metadata-property-radius);
+  border-bottom: var(--metadata-divider-width) solid var(--metadata-divider-color);
+}
+
+.markdown-rendered .metadata-property:hover {
+  background-color: var(--metadata-property-background-hover);
+}
+
+.markdown-rendered .metadata-property-key {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-3);
+  flex: 0 0 var(--metadata-label-width);
+  width: var(--metadata-label-width);
+  min-height: var(--metadata-input-height);
+  padding: var(--size-2-1) var(--size-4-2) var(--size-2-1) var(--size-2-2);
+  border-radius: var(--radius-s);
+  font-family: var(--metadata-label-font);
+  font-size: var(--metadata-label-font-size);
+  font-weight: var(--metadata-label-font-weight);
+  line-height: var(--line-height-tight);
+  color: var(--metadata-label-text-color);
+  overflow: hidden;
+  transition:
+    background-color var(--anim-duration-superfast) ease,
+    color var(--anim-duration-superfast) ease;
+}
+
+.markdown-rendered .metadata-property-key:hover {
+  background-color: var(--metadata-label-background-hover);
+  color: var(--metadata-label-text-color-hover);
+}
+
+.markdown-rendered .metadata-property-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--icon-color);
+}
+
+.markdown-rendered .metadata-property-icon svg.svg-icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+  stroke-width: var(--icon-s-stroke-width);
+}
+
+.markdown-rendered .metadata-property-key-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.markdown-rendered .metadata-property-value {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--metadata-input-height);
+  padding: var(--size-2-1) var(--size-4-2);
+  border-radius: var(--radius-s);
+  background-color: var(--metadata-input-background);
+  font-family: var(--metadata-input-font);
+  font-size: var(--metadata-input-font-size);
+  line-height: var(--line-height-tight);
+  color: var(--metadata-input-text-color);
+}
+
+/* Text, number, empty, date values */
+.markdown-rendered .metadata-property-value-text {
+  word-break: break-word;
+}
+
+.markdown-rendered .metadata-property-value-text.mod-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.markdown-rendered .metadata-property-value-text.is-empty {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.markdown-rendered .metadata-property-value time {
+  font-variant-numeric: tabular-nums;
+  color: var(--metadata-input-text-color);
+}
+
+/* Read-only boolean checkbox */
+.markdown-rendered input[type='checkbox'].metadata-input-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0;
+  position: relative;
+  flex-shrink: 0;
+  border-radius: var(--checkbox-radius);
+  border: 1px solid var(--checkbox-border-color);
+  background-color: transparent;
+  cursor: default;
+}
+
+.markdown-rendered input[type='checkbox'].metadata-input-checkbox:checked {
+  background-color: var(--checkbox-color);
+  border-color: var(--checkbox-color);
+}
+
+.markdown-rendered input[type='checkbox'].metadata-input-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--checkbox-marker-color);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2.25 6.25L4.75 8.75L9.75 3.25'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2.25 6.25L4.75 8.75L9.75 3.25'/%3E%3C/svg%3E");
+  mask-size: 11px 11px;
+  -webkit-mask-size: 11px 11px;
+  mask-position: center;
+  -webkit-mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+/* Multi-select pills (lists, aliases, cssclasses, tags) */
+.markdown-rendered .multi-select-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-2);
+  width: 100%;
+}
+
+.markdown-rendered .multi-select-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: var(--pill-padding-y) var(--pill-padding-x);
+  border-radius: var(--pill-radius);
+  border: var(--pill-border-width) solid var(--pill-border-color);
+  background-color: var(--pill-background);
+  color: var(--pill-color);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--pill-weight);
+  line-height: 1.25;
+  transition:
+    background-color var(--anim-duration-superfast) ease,
+    color var(--anim-duration-superfast) ease;
+}
+
+.markdown-rendered .multi-select-pill:hover {
+  background-color: var(--pill-background-hover);
+  color: var(--pill-color-hover);
+}
+
+.markdown-rendered .multi-select-pill.is-tag {
+  background-color: var(--tag-background);
+  color: var(--tag-color);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  cursor: pointer;
+}
+
+.markdown-rendered .multi-select-pill.is-tag:hover {
+  background-color: var(--tag-background-hover);
+  color: var(--tag-color-hover);
+  border-color: var(--tag-border-color-hover);
+}
+
+.markdown-rendered .multi-select-pill-content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Invalid YAML frontmatter warning state (SPEC §5.4) */
+.markdown-rendered .metadata-container.mod-error .metadata-content,
+.markdown-rendered .metadata-error {
+  padding: var(--size-4-3);
+  border-radius: var(--radius-s);
+  border: var(--border-width) solid color-mix(in oklch, var(--color-red) 35%, var(--background-modifier-border));
+  background-color: color-mix(in oklch, var(--color-red) 8%, var(--background-primary-alt));
+}
+
+.markdown-rendered .metadata-error-message {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  color: var(--text-error);
+  margin-bottom: var(--size-4-2);
+}
+
+.markdown-rendered .metadata-error pre,
+.markdown-rendered .metadata-error-raw {
+  margin: 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  background-color: var(--background-primary);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  font-family: var(--font-monospace);
+  font-size: var(--code-size);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}

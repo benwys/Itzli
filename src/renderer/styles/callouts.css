@@ -1,1 +1,170 @@
-/* Owner: W4 / agy-a. SPEC §5.11, §7.5. */
+/* Owner: W4 / agy-a. SPEC §5.2.14, §5.3 I-03, §7.3.1, §7.5.
+ * Obsidian-compatible callouts: 13 types + aliases, custom type fallback, folding, nesting.
+ */
+
+.markdown-rendered .callout {
+  --callout-color: var(--callout-default);
+  overflow: hidden;
+  border-radius: var(--callout-radius);
+  border: var(--callout-border-width) solid rgba(var(--callout-color), var(--callout-border-opacity));
+  padding: var(--callout-padding);
+  margin-block: var(--p-spacing);
+  background-color: rgba(var(--callout-color), 0.1);
+}
+
+/* Type & alias color mappings (SPEC §5.2.14) */
+.markdown-rendered .callout[data-callout='note'] {
+  --callout-color: var(--callout-default);
+}
+
+.markdown-rendered .callout[data-callout='abstract'],
+.markdown-rendered .callout[data-callout='summary'],
+.markdown-rendered .callout[data-callout='tldr'] {
+  --callout-color: var(--callout-summary);
+}
+
+.markdown-rendered .callout[data-callout='info'] {
+  --callout-color: var(--callout-info);
+}
+
+.markdown-rendered .callout[data-callout='todo'] {
+  --callout-color: var(--callout-todo);
+}
+
+.markdown-rendered .callout[data-callout='tip'],
+.markdown-rendered .callout[data-callout='hint'],
+.markdown-rendered .callout[data-callout='important'] {
+  --callout-color: var(--callout-tip);
+}
+
+.markdown-rendered .callout[data-callout='success'],
+.markdown-rendered .callout[data-callout='check'],
+.markdown-rendered .callout[data-callout='done'] {
+  --callout-color: var(--callout-success);
+}
+
+.markdown-rendered .callout[data-callout='question'],
+.markdown-rendered .callout[data-callout='help'],
+.markdown-rendered .callout[data-callout='faq'] {
+  --callout-color: var(--callout-question);
+}
+
+.markdown-rendered .callout[data-callout='warning'],
+.markdown-rendered .callout[data-callout='caution'],
+.markdown-rendered .callout[data-callout='attention'] {
+  --callout-color: var(--callout-warning);
+}
+
+.markdown-rendered .callout[data-callout='failure'],
+.markdown-rendered .callout[data-callout='fail'],
+.markdown-rendered .callout[data-callout='missing'] {
+  --callout-color: var(--callout-fail);
+}
+
+.markdown-rendered .callout[data-callout='danger'],
+.markdown-rendered .callout[data-callout='error'] {
+  --callout-color: var(--callout-error);
+}
+
+.markdown-rendered .callout[data-callout='bug'] {
+  --callout-color: var(--callout-bug);
+}
+
+.markdown-rendered .callout[data-callout='example'] {
+  --callout-color: var(--callout-example);
+}
+
+.markdown-rendered .callout[data-callout='quote'],
+.markdown-rendered .callout[data-callout='cite'] {
+  --callout-color: var(--callout-quote);
+}
+
+/* Title bar */
+.markdown-rendered .callout-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-4-2);
+  padding: var(--callout-title-padding);
+  font-size: var(--callout-title-size);
+  line-height: var(--line-height-tight);
+  color: rgb(var(--callout-color));
+}
+
+.markdown-rendered .callout.is-collapsible > .callout-title {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.markdown-rendered .callout-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--line-height-tight) * 1em);
+  color: rgb(var(--callout-color));
+}
+
+.markdown-rendered .callout-icon svg.svg-icon {
+  width: var(--icon-m);
+  height: var(--icon-m);
+  stroke-width: var(--icon-m-stroke-width);
+}
+
+.markdown-rendered .callout-title-inner {
+  font-weight: var(--callout-title-weight);
+  color: var(--callout-title-color, inherit);
+  min-width: 0;
+  word-break: break-word;
+}
+
+.markdown-rendered .callout-fold {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--line-height-tight) * 1em);
+  color: rgb(var(--callout-color));
+  opacity: 0.85;
+  transition: opacity var(--anim-duration-fast) ease;
+}
+
+.markdown-rendered .callout-fold:hover {
+  opacity: 1;
+}
+
+.markdown-rendered .callout-fold svg.svg-icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+  stroke-width: var(--icon-s-stroke-width);
+  transition: transform var(--anim-duration-fast) var(--anim-motion-smooth);
+}
+
+.markdown-rendered .callout.is-collapsed > .callout-title > .callout-fold svg.svg-icon {
+  transform: rotate(-90deg);
+}
+
+/* Content area */
+.markdown-rendered .callout-content {
+  overflow-x: auto;
+  padding: var(--callout-content-padding);
+  background-color: var(--callout-content-background);
+  margin-top: var(--size-4-2);
+}
+
+.markdown-rendered .callout-content > :first-child {
+  margin-top: 0;
+}
+
+.markdown-rendered .callout-content > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-rendered .callout.is-collapsed > .callout-content {
+  display: none;
+}
+
+/* Nested callouts */
+.markdown-rendered .callout .callout {
+  margin-block: var(--size-4-2);
+}
