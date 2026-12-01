@@ -57,6 +57,9 @@ test('A-01 showcase.md renders title, properties and every §5.2 element', async
     const resized = view.getByRole('img', { name: 'Both', exact: true });
     await expect(resized).toHaveAttribute('width', '80');
     await expect(resized).toHaveAttribute('height', '30');
+    // Images use loading="lazy" and sit far below the fold; Chromium's lazy-load distance depends on the
+    // (network-dependent) effective connection type, so bring the image into view before checking decode.
+    await image.scrollIntoViewIfNeeded();
     await expect
       .poll(() => image.evaluate((img) => (img as unknown as { naturalWidth: number }).naturalWidth))
       .toBeGreaterThan(0);
