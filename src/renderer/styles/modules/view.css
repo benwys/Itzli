@@ -1,1 +1,21 @@
-/* Module layout (owner: module owner, see PLAN.md). Use only W4 tokens (var(--…)); no hard-coded colors. */
+.view-reading-slot,
+.markdown-reading-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.view-reading-slot[hidden],
+.view-source-slot[hidden],
+.markdown-reading-view .fold-hidden,
+.markdown-reading-view [hidden] {
+  display: none;
+}
+
+.markdown-reading-view > .markdown-preview-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
