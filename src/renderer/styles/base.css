@@ -163,6 +163,11 @@ body:not(.is-focused) .view-header-title-container {
   min-height: 0;
 }
 
+.markdown-source-view {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 /* Lucide SVG icon sizing (SPEC §7.3.1, §7.5) */
 svg.svg-icon {
   display: block;

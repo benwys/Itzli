@@ -3,13 +3,13 @@
  * outline tree, menus, modals, settings, prompt/palette, notices, tooltips, popovers, search, welcome, drop.
  */
 
-/* Buttons */
-button:not(.clickable-icon):not(.copy-code-button):not(.document-search-button) {
+/* Buttons (low-specificity baseline so module button classes override cleanly) */
+:where(button:not(.clickable-icon):not(.copy-code-button):not(.document-search-button)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--size-2-2);
-  height: var(--input-height);
+  min-height: var(--input-height);
   padding: var(--size-2-2) var(--size-4-3);
   border: var(--border-width) solid var(--background-modifier-border);
   border-radius: var(--input-radius);
@@ -30,12 +30,12 @@ button:not(.clickable-icon):not(.copy-code-button):not(.document-search-button) 
     box-shadow var(--anim-duration-superfast) ease;
 }
 
-button:not(.clickable-icon):not(.copy-code-button):not(.document-search-button):hover:not(:disabled) {
+:where(button:not(.clickable-icon):not(.copy-code-button):not(.document-search-button):hover:not(:disabled)) {
   background-color: var(--interactive-hover);
   box-shadow: var(--input-shadow-hover);
 }
 
-button:not(.clickable-icon):not(.copy-code-button):not(.document-search-button):disabled {
+:where(button:not(.clickable-icon):not(.copy-code-button):not(.document-search-button):disabled) {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -104,10 +104,7 @@ button.clickable-icon:disabled {
 }
 
 /* Text inputs, color inputs, dropdowns */
-input[type='text'],
-input[type='search'],
-input[type='number'],
-textarea {
+:where(input[type='text'], input[type='search'], input[type='number'], textarea) {
   height: var(--input-height);
   padding: var(--size-2-2) var(--size-4-2);
   font-family: var(--font-interface);
@@ -123,30 +120,21 @@ textarea {
     box-shadow var(--anim-duration-superfast) ease;
 }
 
-textarea {
+:where(textarea) {
   height: auto;
   min-height: 64px;
   resize: vertical;
 }
 
-input[type='text']::placeholder,
-input[type='search']::placeholder,
-input[type='number']::placeholder,
-textarea::placeholder {
+:where(input[type='text'], input[type='search'], input[type='number'], textarea)::placeholder {
   color: var(--text-faint);
 }
 
-input[type='text']:hover:not(:disabled),
-input[type='search']:hover:not(:disabled),
-input[type='number']:hover:not(:disabled),
-textarea:hover:not(:disabled) {
+:where(input[type='text'], input[type='search'], input[type='number'], textarea):hover:not(:disabled) {
   border-color: var(--background-modifier-border-hover);
 }
 
-input[type='text']:focus,
-input[type='search']:focus,
-input[type='number']:focus,
-textarea:focus {
+:where(input[type='text'], input[type='search'], input[type='number'], textarea):focus {
   border-color: var(--interactive-accent);
   box-shadow: 0 0 0 2px color-mix(in oklch, var(--interactive-accent) 25%, transparent);
   outline: none;
@@ -386,7 +374,6 @@ input[type='range'].slider::-webkit-slider-thumb:hover {
   justify-content: center;
   width: var(--size-4-4);
   height: calc(var(--line-height-tight) * 1em);
-  margin-inline-start: calc(-1 * var(--size-4-4));
   color: var(--collapse-icon-color);
   flex-shrink: 0;
   cursor: pointer;
@@ -528,7 +515,7 @@ input[type='range'].slider::-webkit-slider-thumb:hover {
 }
 
 .modal-content {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
 }

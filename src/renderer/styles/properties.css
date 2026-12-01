@@ -254,6 +254,17 @@
   white-space: nowrap;
 }
 
+.markdown-rendered .multi-select-pill.is-tag a.tag {
+  display: inline;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
 /* Invalid YAML frontmatter warning state (SPEC §5.4) */
 .markdown-rendered .metadata-container.mod-error .metadata-content,
 .markdown-rendered .metadata-error {

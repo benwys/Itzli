@@ -444,6 +444,11 @@
   pointer-events: none;
 }
 
+.markdown-preview-view.show-indentation-guide ol > li > ul::before,
+.markdown-preview-view.show-indentation-guide ol > li > ol::before {
+  inset-inline-start: -0.95em;
+}
+
 .markdown-preview-view.show-indentation-guide li.task-list-item > ul::before,
 .markdown-preview-view.show-indentation-guide li.task-list-item > ol::before {
   inset-inline-start: calc(-0.5em - var(--checkbox-size) / 2);
