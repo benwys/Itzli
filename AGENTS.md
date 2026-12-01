@@ -10,7 +10,10 @@ code, CSS or assets, and never use the Obsidian name/logo in the UI.
 - `pnpm test:e2e` — Playwright `_electron` on the **built** app (`pnpm build` first). Headless by default
   (`--ozone-platform=headless`, works without a display); helpers in `tests/e2e/helpers.ts`.
 - `pnpm dev` — app with hot reload (needs a display). `pnpm start` — preview of the build.
-- Gate before every `[done]`: `pnpm -s typecheck && pnpm -s lint && pnpm -s test`.
+- Gate before every `[done]` (the broker runs exactly this, without pnpm):
+  `node_modules/.bin/tsc --noEmit -p tsconfig.node.json && node_modules/.bin/tsc --noEmit -p tsconfig.web.json && node_modules/.bin/eslint . && node_modules/.bin/vitest run`
+- In swarm sandboxes pnpm 11 may try to reinstall and rewrite `pnpm-workspace.yaml`: prefer the `node_modules/.bin/*` commands
+  above (or `export pnpm_config_verify_deps_before_run=false` first) and never commit changes to `pnpm-workspace.yaml`.
 
 ## Ownership and contracts
 - Edit only files matching your `--owns` globs (PLAN.md lists them). Everything else is read-only for you.
