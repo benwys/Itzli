@@ -1,9 +1,9 @@
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron';
 import type { ItzliApi } from '../shared/api';
 import { IPC } from '../shared/ipc';
-import type { DocumentEvent } from '../shared/types';
+import { ZOOM_MAX, ZOOM_MIN } from '../shared/settings';
 import type { Settings } from '../shared/settings';
-import type { SnippetInfo } from '../shared/types';
+import type { DocumentEvent, SnippetInfo } from '../shared/types';
 
 function subscribe<T>(channel: string, cb: (payload: T) => void): () => void {
   const listener = (_e: Electron.IpcRendererEvent, payload: T): void => cb(payload);
@@ -11,9 +11,30 @@ function subscribe<T>(channel: string, cb: (payload: T) => void): () => void {
   return () => ipcRenderer.removeListener(channel, listener);
 }
 
+// The first document update can arrive between the initial snapshot and ctx.start().
+const pendingDocuments: DocumentEvent[] = [];
+let stopBuffering: (() => void) | null = subscribe<DocumentEvent>(IPC.document, (event) => {
+  pendingDocuments.push(event);
+});
+
 const api: ItzliApi = {
   getInitialState: () => ipcRenderer.invoke(IPC.getInitialState),
-  onDocument: (cb) => subscribe<DocumentEvent>(IPC.document, cb),
+  onDocument: (cb) => {
+    stopBuffering?.();
+    stopBuffering = null;
+    const pending = pendingDocuments.splice(0);
+    const unsubscribe = subscribe<DocumentEvent>(IPC.document, cb);
+    let active = true;
+    queueMicrotask(() => {
+      for (const event of pending) {
+        if (active) cb(event);
+      }
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  },
   openFileDialog: (opts) => ipcRenderer.invoke(IPC.openFileDialog, opts ?? {}),
   openPath: (path, opts) => ipcRenderer.invoke(IPC.openPath, path, opts ?? {}),
   reloadDocument: () => ipcRenderer.invoke(IPC.reloadDocument),
@@ -44,7 +65,9 @@ const api: ItzliApi = {
     quit: () => ipcRenderer.send(IPC.appQuit),
     toggleFullscreen: () => ipcRenderer.send(IPC.windowToggleFullscreen),
     toggleDevTools: () => ipcRenderer.send(IPC.windowToggleDevTools),
-    setZoomLevel: (level) => webFrame.setZoomLevel(level),
+    setZoomLevel: (level) => {
+      if (Number.isFinite(level)) webFrame.setZoomLevel(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, level)));
+    },
     getZoomLevel: () => webFrame.getZoomLevel(),
   },
 };
