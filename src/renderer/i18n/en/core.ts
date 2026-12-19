@@ -1,4 +1,4 @@
-/** i18n namespace "core" (en). Keys: "core.<feature>.<name>". Owner: see PLAN.md (i18n). */
+/** i18n namespace "core" (en). Keys: "core.<feature>.<name>". */
 const messages: Record<string, string> = {};
 
 export default messages;

@@ -2,6 +2,19 @@
 
 Itzli is a lightweight Markdown reader for Linux x64. Open a file from the command line, the file dialog, or your file manager. Each document has its own window, and edits made by another application are reloaded automatically.
 
+Itzli renders Markdown in the style of Obsidian's Reading view, but works on single files: no vaults, no note-to-note linking, no editor.
+
+## Features
+
+- CommonMark and GFM, plus Obsidian-flavored extensions: callouts, highlights, `%%comments%%`, tags, footnotes
+- YAML/JSON frontmatter shown as properties
+- Math (MathJax), Mermaid diagrams, syntax highlighting
+- Clickable task checkboxes written back to the file
+- Outline, collapsible headings, read-only source view, in-document search, command palette
+- Print and PDF export
+- Light and dark themes, custom CSS snippets
+- English and Polish interface
+
 ## Linux packages
 
 Build from source with Node.js 26 and pnpm.
@@ -36,4 +49,8 @@ pnpm test:e2e       # end-to-end (after pnpm build)
 node scripts/gen-large-fixture.ts
 ```
 
-The last command generates a deterministic 1 MiB performance fixture at `tests/fixtures/generated/large.md`. See [SPEC.md](SPEC.md) for behavior and acceptance criteria and [PLAN.md](PLAN.md) for the implementation plan.
+The last command generates a deterministic 1 MiB performance fixture at `tests/fixtures/generated/large.md`. See [docs/SPEC.md](docs/SPEC.md) (in Polish) for behavior and acceptance criteria.
+
+## License
+
+[MIT](LICENSE). Itzli is an independent project and is not affiliated with or endorsed by Obsidian.

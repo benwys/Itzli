@@ -3,6 +3,16 @@
   "productName": "Itzli",
   "version": "0.1.0",
   "description": "Lightweight single-file Markdown reader with an Obsidian-like reading view",
+  "license": "MIT",
+  "author": "Benedykt Wysocki",
+  "homepage": "https://github.com/benwys/Itzli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/benwys/Itzli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/benwys/Itzli/issues"
+  },
   "private": true,
   "main": "out/main/index.js",
   "scripts": {

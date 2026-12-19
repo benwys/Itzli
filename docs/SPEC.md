@@ -7,8 +7,7 @@
 |---|---|
 | Wersja specyfikacji | 1.0 (2026-12-01) |
 | Status | zatwierdzona do implementacji |
-| Plan prac | [PLAN.md](PLAN.md) |
-| Konwencje dla wykonawców | [AGENTS.md](AGENTS.md) |
+| Konwencje dla wykonawców | [AGENTS.md](../AGENTS.md) |
 
 Priorytety wymagań: **M** — must (blokuje v1), **S** — should (robimy w v1), **C** — could (po v1, tylko jeśli zostanie czas).
 Wartości oznaczone **[kalibracja]** to wartości startowe nieopisane w oficjalnej dokumentacji Obsidiana — do dostrojenia wizualnego.
@@ -431,7 +430,7 @@ natychmiastowe, zapis do `~/.config/Itzli/settings.json`, rozgłaszane do wszyst
 - **Licencje**: wyłącznie zależności permisywne (MIT/ISC/BSD/Apache-2.0; DOMPurify MPL-2.0/Apache-2.0). Brak kodu i zasobów Obsidiana.
 
 ## 7. Kontrakty
-Po fazie 0 źródłem prawdy jest kod w `src/shared/` i `src/renderer/lib/`; zmiany kontraktów wyłącznie przez koordynatora (PLAN.md).
+Po fazie 0 źródłem prawdy jest kod w `src/shared/` i `src/renderer/lib/`; zmiany kontraktów wyłącznie przez koordynatora.
 
 ### 7.1 API preload (`window.itzli: ItzliApi`)
 ```ts
@@ -663,7 +662,7 @@ odczyt odporny na uszkodzenia (kopia `.bak` + wartości domyślne).
 ## 8. Struktura repozytorium i własność
 ```
 itzli/
-├─ SPEC.md PLAN.md AGENTS.md CLAUDE.md README.md
+├─ AGENTS.md CLAUDE.md README.md LICENSE docs/SPEC.md
 ├─ package.json electron.vite.config.ts electron-builder.yml tsconfig*.json eslint.config.js .prettierrc vitest.config.ts playwright.config.ts
 ├─ build/                    ikony, itzli.desktop                                  (W2; ikona: W4)
 ├─ scripts/                  install-local.sh, uninstall-local.sh, gen-large-fixture.ts (W2)
@@ -673,7 +672,7 @@ itzli/
 │  ├─ preload/               most contextBridge                                    (W2)
 │  └─ renderer/
 │     ├─ index.html, main.ts bootstrap                                            (faza 0)
-│     ├─ lib/                context, events, commands, hotkeys, i18n, icons, dom, settings-client (faza 0; rozwój: właściciel wg PLAN)
+│     ├─ lib/                context, events, commands, hotkeys, i18n, icons, dom, settings-client (faza 0)
 │     ├─ core/markdown/      parser OFM                                            (W1)
 │     ├─ view/               kontroler, widok czytania, post-procesory, druk      (W3); view/source/ (W5)
 │     ├─ ui/                 shell/, outline/, statusbar/, welcome/, menu/, modal/, notice/ (W5); commands/, palette/, search/, settings/, pdf/ (W6)
